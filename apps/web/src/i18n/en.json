@@ -27,7 +27,18 @@
     "empty": "No templates yet.",
     "fieldCount_one": "{{count}} field",
     "fieldCount_other": "{{count}} fields",
-    "use": "Use"
+    "use": "Use",
+    "new": "New template",
+    "import": "Import .md",
+    "importFiles": "Template files to import",
+    "imported_one": "{{count}} template imported.",
+    "imported_other": "{{count}} templates imported.",
+    "importFailed_one": "{{count}} file could not be imported:",
+    "importFailed_other": "{{count}} files could not be imported:",
+    "export": "Export .md",
+    "exportOne": "Export {{name}} as .md",
+    "edit": "Edit",
+    "editOne": "Edit {{name}}"
   },
   "compose": {
     "title": "Compose",
@@ -59,7 +70,43 @@
     "templateErrors": "This template has errors:"
   },
   "editor": {
-    "title": "Template editor"
+    "title": "Template editor",
+    "description": "Changes are saved when you click Save.",
+    "unsaved": "Unsaved changes.",
+    "pickTemplate": "Pick a template to edit, or create a new one.",
+    "newTemplateName": "New template",
+    "newTemplateGreeting": "Hello",
+    "save": "Save",
+    "saved": "Template saved.",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "copyName": "{{name}} (copy)",
+    "deleteConfirm": "Delete “{{name}}”? Its saved field values are deleted too.",
+    "leaveConfirm": "Leave without saving your changes?",
+    "fixErrors": "Fix the errors in the template first.",
+    "details": "Details",
+    "name": "Name",
+    "descriptionLabel": "Description (optional)",
+    "subject": "Subject (field tags such as {{tag}} allowed)",
+    "body": "Body",
+    "bodyHint": "Markdown with field tags: {{tag}}, conditional blocks {{block}}, and {{list}} for lists.",
+    "previewHint": "Filled with sample values.",
+    "previewErrors": "The preview cannot be shown:",
+    "noFields": "No fields yet.",
+    "fieldLegend": "Field {{name}}",
+    "fieldId": "Id (used in the body)",
+    "fieldType": "Type",
+    "fieldLabel": "Label",
+    "fieldOptional": "Optional",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "removeField": "Remove {{name}}",
+    "addField": "Add a field",
+    "types": {
+      "text": "Short text",
+      "textarea": "Long text",
+      "list": "List"
+    }
   },
   "brand": {
     "title": "Brand",
@@ -72,5 +119,18 @@
   },
   "notFound": {
     "title": "Page not found"
+  },
+  "backup": {
+    "title": "Backup",
+    "description": "Save all your templates, themes, brand and field values in one .zip file. Use it to move your data to another device.",
+    "export": "Export backup (.zip)",
+    "exported": "Backup downloaded.",
+    "restore": "Restore a backup",
+    "restoreFile": "Backup file to restore",
+    "restoreConfirm": "Restore this backup? Items with the same id are replaced; other data is kept.",
+    "restored_one": "Backup restored ({{count}} template).",
+    "restored_other": "Backup restored ({{count}} templates).",
+    "restoreFailed": "This backup could not be restored.",
+    "invalid": "This file is not a valid backup:"
   }
 }
