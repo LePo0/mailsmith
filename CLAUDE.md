@@ -68,18 +68,25 @@ mailsmith/
     type: string;
     schema: z.ZodType<V>; // value validation
     defaultValue: V;
-    isEmpty(value: V): boolean; // "not filled in", for required fields
+    isEmpty(value: V, field): boolean; // "not filled in", for required fields
     block: boolean; // rendered as its own paragraph (e.g. lists)
     usesOptions?: boolean; // field definition has `options` (select)
+    usesFields?: boolean; // field definition has sub-`fields` (repeat)
     checkField?(field): FieldDefinitionIssue[]; // extra definition checks (via checkFieldTypes)
     normalize?(value: V, field): V; // fix a stale value (e.g. removed option)
     format?(value: V, ctx): string; // text for {{id}} (dates, numbers); ctx = { field, locale }
+    contextValue?(value: V, ctx, display): unknown; // body context value (repeat items)
+    checkValue?(value: V, field): ValueIssue[]; // extra checks (required sub-fields)
     toHtml(value: V, ctx): string; // used by the {{field "id"}} helper, must escape user text
     toText(value: V, ctx): string; // plain-text version
   }
   ```
   `coerceValue(field, raw)` turns any stored value into a valid one (default when invalid);
   `validateValues` and the compose form use it, so stale drafts never break rendering.
+  `repeat` fields hold an array of items (`{ subId: value }`) described by `fields`; sub-fields
+  cannot be `repeat`. Blank items are ignored; required sub-fields are checked only in filled
+  items (issue path `projects[0].name`). The body loops with `{{#each projects}}`. In the web
+  registry, `group: true` editors are wrapped in a `<fieldset>`.
   A template's optional `locale` (default `DEFAULT_LOCALE`, `en-US`) formats dates and numbers.
   `core` holds the behavior above; `apps/web` holds a parallel registry of
   React editors keyed by `type`. Adding a field type = one file in each.
@@ -103,7 +110,7 @@ mailsmith/
 - **Routing:** hash router (`#/compose/...`), so static hosting and the offline PWA need no
   server rewrites. Routes live in `apps/web/src/app/routes.tsx` (shared with tests).
 - **Database:** components get the Dexie instance from `useDb()` and go through repositories
-  (`templatesRepo(db)`, `themesRepo(db)`, `brandRepo(db)`, `draftsRepo(db)`), which validate with
+  (`templatesRepo(db)`, `themesRepo(db)`, `brandsRepo(db)`, `draftsRepo(db)`), which validate with
   the core Zod schemas on write. Reactive reads use `useLiveQuery`. A `meta` table holds app
   bookkeeping (applied seed version). Built-ins have stable ids (`builtin:...`) and are seeded
   by seed version (each built-in has a `since` version: an upgrade adds only newer ones, and an

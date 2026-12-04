@@ -35,13 +35,18 @@ function sampleValue(field: Field): unknown {
       return 42;
     case 'select':
       return field.options?.[0] ?? '';
+    case 'repeat':
+      return [
+        sampleValues({ fields: field.fields ?? [] }),
+        sampleValues({ fields: field.fields ?? [] }),
+      ];
     default:
       return `Sample ${field.label ?? field.id}`;
   }
 }
 
 /** A filled value for every field, so required-field checks pass. */
-function sampleValues(template: Template): Values {
+function sampleValues(template: Pick<Template, 'fields'>): Values {
   return Object.fromEntries(template.fields.map((field) => [field.id, sampleValue(field)]));
 }
 

@@ -37,6 +37,7 @@ export function cleanField(field: Field): Field {
     // Options are edited one per line: drop blank lines and surrounding spaces.
     clean.options = (field.options ?? []).map((option) => option.trim()).filter(Boolean);
   }
+  if (fieldTypes[field.type]?.usesFields) clean.fields = (field.fields ?? []).map(cleanField);
   return clean;
 }
 
@@ -59,6 +60,10 @@ function sampleValue(field: Field): unknown {
       return 1234.5;
     case 'select':
       return field.options?.[0] ?? '';
+    case 'repeat': {
+      const item = () => sampleValues({ fields: field.fields ?? [] });
+      return [item(), item()];
+    }
     default:
       return `[${field.label ?? field.id}]`;
   }

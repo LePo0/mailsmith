@@ -1,5 +1,6 @@
 import { formatIssues, parseTemplate, parseTheme, type ParseResult } from '@mailsmith/core';
 import meetingFollowUpSource from '../../../../templates/meeting-follow-up.md?raw';
+import projectStatusSource from '../../../../templates/project-status.md?raw';
 import weeklyReportSource from '../../../../templates/weekly-report.md?raw';
 import headerBannerSource from '../../../../themes/header-banner.theme.md?raw';
 import minimalSource from '../../../../themes/minimal.theme.md?raw';
@@ -25,7 +26,6 @@ const builtInTemplates = () => [
     id: BUILT_IN_TEMPLATE_IDS.weeklyReport,
     since: 1,
     updated: 4, // "Planned next week" list
-
     template: load(parseTemplate(weeklyReportSource)),
   },
   {
@@ -33,6 +33,12 @@ const builtInTemplates = () => [
     since: 3,
     updated: 4, // date field
     template: load(parseTemplate(meetingFollowUpSource)),
+  },
+  {
+    id: BUILT_IN_TEMPLATE_IDS.projectStatus,
+    since: 5,
+    updated: 5, // repeatable sections
+    template: load(parseTemplate(projectStatusSource)),
   },
 ];
 

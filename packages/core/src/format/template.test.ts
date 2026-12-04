@@ -210,3 +210,44 @@ describe('locale and select options', () => {
     ]);
   });
 });
+
+describe('repeat fields', () => {
+  const source = [
+    '---',
+    'formatVersion: 1',
+    'name: Projects',
+    'subject: Status',
+    'fields:',
+    '  - { id: client, type: text }',
+    '  - id: projects',
+    '    type: repeat',
+    '    label: Projects',
+    '    fields:',
+    '      - { id: name, type: text }',
+    '      - { id: status, type: select, options: [ On track, Late ] }',
+    '---',
+    'Body',
+    '',
+  ].join('\n');
+
+  it('round-trips in canonical form (block item, flow sub-fields)', () => {
+    const parsed = parseTemplate(source);
+    expect(parsed.ok && parsed.value.fields[1]).toEqual({
+      id: 'projects',
+      type: 'repeat',
+      label: 'Projects',
+      fields: [
+        { id: 'name', type: 'text' },
+        { id: 'status', type: 'select', options: ['On track', 'Late'] },
+      ],
+    });
+    expect(parsed.ok && serializeTemplate(parsed.value)).toBe(source);
+  });
+
+  it('locates errors in sub-fields', () => {
+    const bad = source.replace('{ id: name, type: text }', '{ id: name, type: text, labl: X }');
+    expect(formatIssues(issuesOf(bad))).toBe(
+      'line 11: fields[1].fields[0].labl is not a known property',
+    );
+  });
+});

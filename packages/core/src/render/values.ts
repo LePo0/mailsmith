@@ -38,8 +38,14 @@ export function validateValues(
     }
     const raw = Object.hasOwn(values, field.id) ? values[field.id] : undefined;
     result[field.id] = coerceValue(field, raw);
-    if (!options.partial && !field.optional && fieldType.isEmpty(result[field.id])) {
+    if (options.partial) return;
+    const value = result[field.id];
+    if (!field.optional && fieldType.isEmpty(value, field)) {
       issues.push({ path: field.id, message: 'is required' });
+    }
+    // e.g. a required sub-field left empty in an item of a repeat field.
+    for (const issue of fieldType.checkValue?.(value, field) ?? []) {
+      issues.push({ path: `${field.id}${issue.path}`, message: issue.message });
     }
   });
 

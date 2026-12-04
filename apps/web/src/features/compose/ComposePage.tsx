@@ -27,6 +27,19 @@ import { canShareText, copyEmail, copyText, mailtoUrl, shareEmail } from './outp
 import { TemplatePicker } from './TemplatePicker';
 import { useDraftValues } from './useDraftValues';
 
+/** Field id of a value issue path: "projects[0].name" → "projects". */
+const issueFieldId = (path: string) => path.split(/[.[]/)[0] ?? path;
+
+/** Focuses a field's input, or the first input of a field group (repeat). */
+function focusField(inputId: string) {
+  const element = document.getElementById(inputId);
+  const target =
+    element instanceof HTMLFieldSetElement
+      ? element.querySelector<HTMLElement>('input, textarea, select')
+      : element;
+  target?.focus();
+}
+
 export function ComposePage() {
   const { t } = useTranslation();
   const db = useDb();
@@ -83,7 +96,13 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
     if (!showErrors || !values) return {};
     const result = validateValues(template, values);
     if (result.ok) return {};
-    return Object.fromEntries(result.issues.map((issue) => [issue.path, t('compose.required')]));
+    return Object.fromEntries(
+      result.issues.map((issue) => {
+        const id = issueFieldId(issue.path);
+        // "projects[0].name": a required sub-field of a repeat item.
+        return [id, id === issue.path ? t('compose.required') : t('compose.itemsIncomplete')];
+      }),
+    );
   }, [showErrors, values, template, t]);
 
   // Shortcuts press the toolbar buttons: same code path as a click.
@@ -101,9 +120,9 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
     setShowErrors(true);
     notify(t('compose.fixErrors'), 'error');
     const first = template.fields.find((field) =>
-      result.issues.some((issue) => issue.path === field.id),
+      result.issues.some((issue) => issueFieldId(issue.path) === field.id),
     );
-    if (first) document.getElementById(fieldInputId(first))?.focus();
+    if (first) focusField(fieldInputId(first));
     return null;
   };
 

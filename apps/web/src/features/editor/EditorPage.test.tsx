@@ -128,6 +128,38 @@ describe('Template editor', () => {
     expect(await screen.findByText('The preview cannot be shown:')).toBeInTheDocument();
   });
 
+  it('edits the sub-fields of a repeat field', async () => {
+    const user = userEvent.setup();
+    const { db } = await openEditor(
+      `/editor/${encodeURIComponent(BUILT_IN_TEMPLATE_IDS.projectStatus)}`,
+    );
+    const subFields = screen.getByRole('group', { name: 'Fields of each Projects item' });
+    // Repeat fields cannot be nested.
+    const [firstSub] = within(subFields).getAllByRole('group', { name: /^Field / });
+    expect(
+      within(within(firstSub!).getByLabelText('Type')).queryByRole('option', {
+        name: 'Repeatable section',
+      }),
+    ).toBeNull();
+
+    await user.click(within(subFields).getByRole('button', { name: 'Add a field' }));
+    const subs = within(subFields).getAllByRole('group', { name: /^Field / });
+    const added = subs[subs.length - 1]!;
+    await user.clear(within(added).getByLabelText('Id (used in the body)'));
+    await user.type(within(added).getByLabelText('Id (used in the body)'), 'owner');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Template saved.')).toBeInTheDocument();
+
+    const saved = (await templatesRepo(db).get(BUILT_IN_TEMPLATE_IDS.projectStatus))!.template;
+    expect(saved.fields.find((f) => f.id === 'projects')!.fields!.map((f) => f.id)).toEqual([
+      'name',
+      'status',
+      'progress',
+      'next',
+      'owner',
+    ]);
+  });
+
   it('duplicates and deletes templates', async () => {
     const user = userEvent.setup();
     const { db, router } = await openEditor();
@@ -135,12 +167,13 @@ describe('Template editor', () => {
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report (copy)' }),
     ).toBeInTheDocument();
-    expect(await templatesRepo(db).list()).toHaveLength(3);
+    expect(await templatesRepo(db).list()).toHaveLength(4);
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect((await templatesRepo(db).list()).map((r) => r.template.name)).toEqual([
       'Meeting follow-up',
+      'Project status',
       'Weekly client report',
     ]);
   });
@@ -193,7 +226,7 @@ describe('Library', () => {
     await db.templates.clear();
     expect(await screen.findByText('No templates yet.')).toBeInTheDocument();
     await user.upload(screen.getByLabelText('Backup file to restore'), backup);
-    expect(await screen.findByText('Backup restored (2 templates).')).toBeInTheDocument();
+    expect(await screen.findByText('Backup restored (3 templates).')).toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report' }),
     ).toBeInTheDocument();

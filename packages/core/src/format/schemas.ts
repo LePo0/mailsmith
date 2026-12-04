@@ -54,16 +54,27 @@ export const TOKEN_VALUE_SCHEMAS = {
 // Template
 // ---------------------------------------------------------------------------
 
-export const FieldSchema = z.strictObject({
-  id: identifier,
+/** One field of a template's form. */
+export interface Field {
+  id: string;
   /** Field type name, resolved against the field registry when rendering. */
+  type: string;
+  label?: string;
+  optional?: boolean;
+  /** Choices of a `select` field. */
+  options?: string[];
+  /** Fields of each item of a `repeat` field (one level, no nested repeats). */
+  fields?: Field[];
+}
+
+export const FieldSchema: z.ZodType<Field> = z.strictObject({
+  id: identifier,
   type: z.string().regex(/^[a-z][a-z0-9-]*$/, 'must be a lowercase type name such as "text"'),
   label: nonEmpty.optional(),
   optional: z.boolean().optional(),
-  /** Choices of a `select` field. */
   options: z.array(nonEmpty).min(1, 'must list at least one option').optional(),
+  fields: z.lazy(() => fieldList.min(1, 'must list at least one field')).optional(),
 });
-export type Field = z.infer<typeof FieldSchema>;
 
 const fieldList = z.array(FieldSchema).superRefine((fields, ctx) => {
   const seen = new Set<string>();

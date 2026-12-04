@@ -71,7 +71,11 @@
     "shareFailed": "Could not open the share sheet.",
     "fixErrors": "Fill in the required fields first.",
     "templateErrors": "This template has errors:",
-    "selectPlaceholder": "Choose…"
+    "selectPlaceholder": "Choose…",
+    "itemName": "{{label}} {{n}}",
+    "addItem": "Add to {{label}}",
+    "removeItem": "Remove {{name}}",
+    "itemsIncomplete": "Fill in the required fields of each item."
   },
   "editor": {
     "title": "Template editor",
@@ -109,13 +113,16 @@
     "fieldOptions": "Choices (one per line)",
     "locale": "Email language (for dates and numbers)",
     "localeDefault": "Default ({{name}})",
+    "subFields": "Fields of each item",
+    "subFieldsOf": "Fields of each {{name}} item",
     "types": {
       "text": "Short text",
       "textarea": "Long text",
       "list": "List",
       "date": "Date",
       "number": "Number",
-      "select": "Choice list"
+      "select": "Choice list",
+      "repeat": "Repeatable section"
     }
   },
   "brand": {

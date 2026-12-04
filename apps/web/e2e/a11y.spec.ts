@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, openApp, test, WEEKLY_REPORT } from './fixtures';
+import { expect, openApp, PROJECT_STATUS, test, WEEKLY_REPORT } from './fixtures';
 
 const PAGES = [
   ['library', '', 'Templates'],
   ['compose', `compose/${WEEKLY_REPORT}`, 'Weekly client report'],
   ['editor', `editor/${WEEKLY_REPORT}`, 'Weekly client report'],
+  ['repeat compose', `compose/${PROJECT_STATUS}`, 'Project status'],
+  ['repeat editor', `editor/${PROJECT_STATUS}`, 'Project status'],
   ['brand', 'brand', 'Brand'],
   ['themes', 'themes', 'Themes'],
 ] as const;

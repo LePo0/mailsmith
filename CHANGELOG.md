@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Repeatable sections: a `repeat` field holds any number of items with the same sub-fields
+  (projects, invoices, attendees). Add, remove and reorder items in Compose; loop over them with
+  `{{#each}}` in the body; edit the sub-fields in the template editor.
+- Built-in "Project status" template: one update covering several projects.
 - Several brands, one per client or company: create, rename, duplicate and delete them on the
   Brand page, and switch brand in Compose and the template editor. Your existing brand becomes
   "My brand".

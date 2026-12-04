@@ -50,6 +50,7 @@ line it is.
 | `label`    | Form label. Defaults to the `id`.                                                        |
 | `optional` | `true` if the email can be copied with this field empty. Fields are required by default. |
 | `options`  | `select` fields only: the choices, e.g. `options: [Friendly, Firm]`.                     |
+| `fields`   | `repeat` fields only: the fields of each item (any type except `repeat`).                |
 
 ### Field types
 
@@ -61,6 +62,7 @@ line it is.
 | `date`     | Date picker                | Long date: "December 4, 2026", "4 décembre 2026"   | Same                                      |
 | `number`   | Number (numeric keyboard)  | With the locale's separators: "1,234.5", "1 234,5" | Same                                      |
 | `select`   | One choice among `options` | The chosen option                                  | The chosen option                         |
+| `repeat`   | A card per item, + Add     | — (loop with `{{#each id}}`)                       | One bullet per item, values joined by "–" |
 
 Dates and numbers are formatted with the template's `locale`. An empty date or number is falsy,
 so `{{#if amount}}…{{/if}}` hides a part when it is not filled (`0` counts as filled).
@@ -73,6 +75,38 @@ fields:
   - { id: tone, type: select, label: Tone, options: [Friendly, Firm] }
 ```
 
+### Repeatable sections
+
+A `repeat` field lets the user add as many items as needed (projects, invoices, attendees), each
+with the same sub-fields. Loop over the items with `{{#each id}}`: inside the loop, use the
+sub-field ids directly. Dates and numbers are already formatted, and `{{#each}}` over a `list`
+sub-field works as usual. Blank items are ignored; a required sub-field must be filled in every
+item that was started.
+
+```yaml
+fields:
+  - id: projects
+    type: repeat
+    label: Projects
+    fields:
+      - { id: name, type: text, label: Project }
+      - { id: status, type: select, label: Status, options: [On track, Late] }
+      - { id: next, type: list, label: Next steps, optional: true }
+```
+
+```handlebars
+{{#each projects}}
+  **{{name}}** –
+  {{status}}
+  {{#if next}}
+    {{#each next}}
+      -
+      {{this}}
+    {{/each}}
+  {{/if}}
+{{/each}}
+```
+
 ## Body
 
 The body is **Markdown** (bold, italics, links, headings, lists) with **Handlebars** tags:
@@ -82,7 +116,8 @@ The body is **Markdown** (bold, italics, links, headings, lists) with **Handleba
   fields. Put it on its own line for block types such as `list`.
 - `{{#if id}}…{{/if}}`, `{{#unless id}}…{{/unless}}`: show a part only when a field is filled
   (or empty). Useful with `optional: true` fields. `{{else}}` works too.
-- `{{#each id}}…{{this}}…{{/each}}`: loop over the items of a `list` field.
+- `{{#each id}}…{{this}}…{{/each}}`: loop over the items of a `list` field; for a `repeat`
+  field, use the sub-field ids inside the loop.
 
 Rules that keep templates safe and predictable:
 
@@ -95,8 +130,9 @@ Rules that keep templates safe and predictable:
 ## Canonical form
 
 Files in `templates/` are kept in a canonical form: fixed key order, one field per line in flow
-style, Handlebars strings in double quotes. The easiest way to get it is to create the template
-in the app and use **Export .md**. `pnpm validate` shows the expected text when a file differs.
+style (a `repeat` field in block style, its sub-fields one per line), Handlebars strings in
+double quotes. The easiest way to get it is to create the template in the app and use
+**Export .md**. `pnpm validate` shows the expected text when a file differs.
 
 ## Checking a file
 

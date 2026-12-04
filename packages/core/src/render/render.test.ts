@@ -152,3 +152,50 @@ describe('render with date, number and select fields', () => {
     expect(renderOk(template(), { ...values, late: null }).text).not.toContain('Late');
   });
 });
+
+describe('render with a repeat field', () => {
+  const template: Template = {
+    formatVersion: 1,
+    name: 'Projects',
+    locale: 'fr-FR',
+    subject: 'Status',
+    fields: [
+      {
+        id: 'projects',
+        type: 'repeat',
+        label: 'Projects',
+        fields: [
+          { id: 'name', type: 'text' },
+          { id: 'due', type: 'date', optional: true },
+          { id: 'tasks', type: 'list', optional: true },
+        ],
+      },
+    ],
+    body: '{{#each projects}}\n**{{name}}**{{#if due}} (due {{due}}){{/if}}\n{{#each tasks}}\n- {{this}}\n{{/each}}\n\n{{/each}}\n',
+  };
+  const values = {
+    projects: [
+      { name: 'Site <b>v2</b>', due: '2026-12-04', tasks: ['Design', ''] },
+      { name: '', due: '', tasks: [] },
+      { name: 'App', due: '', tasks: [] },
+    ],
+  };
+
+  it('loops over filled items with escaped, formatted sub-values', () => {
+    const email = renderOk(template, values);
+    expect(email.text).toBe('Site <b>v2</b> (due 4 décembre 2026)\n\n- Design\n\nApp');
+    expect(email.html).toContain(
+      '<strong>Site &lt;b&gt;v2&lt;/b&gt;</strong> (due 4 décembre 2026)',
+    );
+    expect(email.html).toMatch(/<li[^>]*>Design<\/li>/);
+    expect(email.html).not.toContain('<b>v2');
+  });
+
+  it('reports a required sub-field left empty in a filled item', () => {
+    const result = render(template, { projects: [{ name: '', due: '2026-12-04' }] });
+    expect(result).toMatchObject({
+      ok: false,
+      issues: [{ path: 'projects[0].name', message: 'is required' }],
+    });
+  });
+});
