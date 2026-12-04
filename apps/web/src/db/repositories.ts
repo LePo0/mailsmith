@@ -94,8 +94,11 @@ export function brandsRepo(db: MailsmithDb) {
     async create(name: string, brand: Brand = {}): Promise<string> {
       const valid = BrandSchema.parse(brand);
       return db.transaction('rw', db.brand, async () => {
-        const id = (await db.brand.count()) === 0 ? DEFAULT_BRAND_ID : crypto.randomUUID();
-        const now = Date.now();
+        const existing = await db.brand.toArray();
+        const id = existing.length === 0 ? DEFAULT_BRAND_ID : crypto.randomUUID();
+        // Strictly after every existing brand, even within the same millisecond.
+        const latest = Math.max(0, ...existing.map((r) => r.createdAt ?? 0));
+        const now = Math.max(Date.now(), latest + 1);
         await db.brand.put({ id, name, brand: valid, createdAt: now, updatedAt: now });
         return id;
       });

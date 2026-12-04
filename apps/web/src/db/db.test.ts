@@ -67,6 +67,15 @@ describe('brandsRepo', () => {
     ]);
   });
 
+  it('keeps creation order for brands created in the same millisecond', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const repo = brandsRepo(createTestDatabase());
+    const names = ['A', 'B', 'C', 'D'];
+    for (const name of names) await repo.create(name);
+    expect((await repo.list()).map((r) => r.name)).toEqual(names);
+    vi.restoreAllMocks();
+  });
+
   it('validates on save, renames and removes', async () => {
     const repo = brandsRepo(createTestDatabase());
     const id = await repo.create('ACME');
