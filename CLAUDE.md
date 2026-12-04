@@ -119,7 +119,9 @@ mailsmith/
 - **i18n:** keys are typed from `en.json` (`t('nav.libary')` fails to compile); a test checks
   that `fr.json` and `en.json` have the same keys.
 - **Compose output:** `features/compose/output.ts` wraps clipboard, share and `mailto:` behind an
-  injectable `OutputEnv` (tested without a browser). Copy is blocked until required fields are
+  injectable `OutputEnv` (tested without a browser). On touch devices, Copy first tries
+  `copyBySelection` (the email selected in a hidden same-origin iframe, so app CSS does not leak
+  into the copied HTML, then `execCommand('copy')`), which must run before any `await`. Copy is blocked until required fields are
   filled; the preview renders in `partial` mode. Compose is a lazy route so the render pipeline
   stays out of the main bundle.
 - **Files:** `lib/files.ts` `saveFile()` downloads on desktop and opens the share sheet on touch

@@ -14,7 +14,9 @@ Update it when you test a new app/OS version.
 
 Methods:
 
-- **Copy** — rich copy (`text/html` + `text/plain`), then paste in the email body.
+- **Copy** — rich copy, then paste in the email body. On phones and tablets the email is copied
+  as a selection of the rendered page (like selecting it in the browser); on desktop with
+  `text/html` + `text/plain`.
 - **Share** — system share sheet (plain text, subject as title), choose the email app.
 - **Copy text** — plain text, then paste.
 - **Email app** — `mailto:` link (plain text, subject pre-filled).

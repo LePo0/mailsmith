@@ -4,7 +4,10 @@ test.beforeEach(async ({ context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 });
 
-test('compose → copy puts rich HTML and plain text on the clipboard', async ({ page }) => {
+test('compose → copy puts rich HTML and plain text on the clipboard', async ({
+  page,
+  isMobile,
+}) => {
   await openApp(page);
   await page.getByRole('link', { name: 'Use Weekly client report' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Weekly client report' })).toBeVisible();
@@ -26,7 +29,16 @@ test('compose → copy puts rich HTML and plain text on the clipboard', async ({
   expect(clipboard.html).toContain('ACME &amp; Sons');
   expect(clipboard.html).toMatch(/<li[^>]*>Homepage<\/li>/);
   expect(clipboard.html).not.toMatch(/<script|<style/i);
-  expect(clipboard.text).toBe('Hello ACME & Sons,\n\nDone this week\n\n- Homepage\n- Contact form');
+  if (isMobile) {
+    // Touch devices copy a selection of the rendered email: the browser writes the text.
+    expect(clipboard.text).toMatch(
+      /^Hello ACME & Sons,\s+Done this week\s+- Homepage\s+- Contact form/,
+    );
+  } else {
+    expect(clipboard.text).toBe(
+      'Hello ACME & Sons,\n\nDone this week\n\n- Homepage\n- Contact form',
+    );
+  }
 });
 
 test('values survive a reload (drafts)', async ({ page }) => {
