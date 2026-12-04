@@ -1,10 +1,13 @@
 import type { MailsmithDb } from './database';
 
 /** Bump to add new built-ins for existing users (seeding only adds missing ids). */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 export const SEED_KEY = 'seedVersion';
 
-export const BUILT_IN_TEMPLATE_IDS = { weeklyReport: 'builtin:weekly-report' } as const;
+export const BUILT_IN_TEMPLATE_IDS = {
+  weeklyReport: 'builtin:weekly-report',
+  meetingFollowUp: 'builtin:meeting-follow-up',
+} as const;
 export const BUILT_IN_THEME_IDS = {
   minimal: 'builtin:minimal',
   headerBanner: 'builtin:header-banner',

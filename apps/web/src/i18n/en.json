@@ -29,6 +29,7 @@
     "fieldCount_one": "{{count}} field",
     "fieldCount_other": "{{count}} fields",
     "use": "Use",
+    "useOne": "Use {{name}}",
     "new": "New template",
     "import": "Import .md",
     "importFiles": "Template files to import",

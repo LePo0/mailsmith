@@ -78,12 +78,10 @@ describe('seedDatabase', () => {
     expect(await seedDatabase(db)).toBe(false);
 
     const templates = await templatesRepo(db).list();
-    expect(templates).toHaveLength(1);
-    expect(templates[0]).toMatchObject({
-      id: BUILT_IN_TEMPLATE_IDS.weeklyReport,
-      builtIn: true,
-      template: { name: 'Weekly client report' },
-    });
+    expect(templates.map((r) => [r.id, r.builtIn, r.template.name])).toEqual([
+      [BUILT_IN_TEMPLATE_IDS.meetingFollowUp, true, 'Meeting follow-up'],
+      [BUILT_IN_TEMPLATE_IDS.weeklyReport, true, 'Weekly client report'],
+    ]);
     expect((await themesRepo(db).list()).map((r) => [r.id, r.builtIn, r.theme.name])).toEqual([
       [BUILT_IN_THEME_IDS.headerBanner, true, 'Header banner'],
       [BUILT_IN_THEME_IDS.minimal, true, 'Minimal'],
@@ -109,6 +107,21 @@ describe('seedDatabase', () => {
     await seedDatabase(db);
     await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.weeklyReport);
     await seedDatabase(db);
-    expect(await templatesRepo(db).list()).toEqual([]);
+    expect((await templatesRepo(db).list()).map((r) => r.id)).toEqual([
+      BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
+    ]);
+  });
+
+  it('adds new built-ins on upgrade, without bringing back deleted ones', async () => {
+    const db = createTestDatabase();
+    await seedDatabase(db);
+    await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.weeklyReport);
+    await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.meetingFollowUp);
+    await db.meta.put({ key: 'seedVersion', value: 2 });
+    await seedDatabase(db);
+    // Seed 3 introduced the meeting template: it comes back, the older one does not.
+    expect((await templatesRepo(db).list()).map((r) => r.id)).toEqual([
+      BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
+    ]);
   });
 });

@@ -132,7 +132,12 @@ export function LibraryPage() {
                       </Link>
                     </Button>
                     <Button asChild size="sm">
-                      <Link to={`/compose/${encodeURIComponent(id)}`}>{t('library.use')}</Link>
+                      <Link
+                        to={`/compose/${encodeURIComponent(id)}`}
+                        aria-label={t('library.useOne', { name: template.name })}
+                      >
+                        {t('library.use')}
+                      </Link>
                     </Button>
                   </div>
                 </CardFooter>
