@@ -1,4 +1,4 @@
-import juice from 'juice/client';
+import { juice } from './juice-client';
 
 /**
  * Inlines `<style>` rules into `style` attributes (most email clients ignore
