@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [0.2.0] - 2026-12-04
+## [Unreleased]
 
 ### Added
 
@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows
   (projects, invoices, attendees). Add, remove and reorder items in Compose; loop over them with
   `{{#each}}` in the body; edit the sub-fields in the template editor.
 - Built-in "Project status" template: one update covering several projects.
+
+## [0.2.0] - 2026-12-04
+
+### Added
+
 - Several brands, one per client or company: create, rename, duplicate and delete them on the
   Brand page, and switch brand in Compose and the template editor. Your existing brand becomes
   "My brand".
@@ -49,5 +54,6 @@ First public release.
 - English and French interface.
 - Built-in templates: Weekly client report, Meeting follow-up.
 
+[Unreleased]: https://github.com/LePo0/mailsmith/compare/v0.2.0...HEAD
 [0.2.0]: https://github.com/LePo0/mailsmith/releases/tag/v0.2.0
 [0.1.0]: https://github.com/LePo0/mailsmith/releases/tag/v0.1.0
