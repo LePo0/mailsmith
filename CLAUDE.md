@@ -65,15 +65,19 @@ mailsmith/
     type: string;
     schema: z.ZodType<V>; // value validation
     defaultValue: V;
-    toHtml(value: V): string; // used by the {{field "id"}} helper
+    isEmpty(value: V): boolean; // "not filled in", for required fields
+    block: boolean; // rendered as its own paragraph (e.g. lists)
+    toHtml(value: V): string; // used by the {{field "id"}} helper, must escape user text
     toText(value: V): string; // plain-text version
   }
   ```
-  `core` holds `schema/defaultValue/toHtml/toText`; `apps/web` holds a parallel registry of
+  `core` holds the behavior above; `apps/web` holds a parallel registry of
   React editors keyed by `type`. Adding a field type = one file in each.
 - **Rendering is a chain of pure functions**, each unit-tested:
   `parseTemplate(md) → validateValues(t, v) → fillBody(t, v) → markdownToHtml → applyTheme(html, theme, brand) → inlineCss → sanitize`
   Also produce a plain-text version (`fillBody` → strip markdown).
+  `render(template, values, theme?, brand?, { partial? })` runs the whole chain and returns
+  `{ ok, value: { subject, html, text } } | { ok: false, issues }` (no throw on bad input).
 - **Every file format has `formatVersion`.** Parsing goes through a migration step;
   never break existing shared files.
 - **Untrusted content.** Imported templates/themes are untrusted:
@@ -156,6 +160,19 @@ Parsing rules (`packages/core/src/format`):
 - `serializeX` writes canonical files (fixed key order, flow-style list items, Handlebars strings
   double-quoted); `serialize(parse(md))` is stable. Files in `templates/` and `themes/` are
   canonical and excluded from Prettier.
+
+Rendering rules (`packages/core/src/render`):
+
+- User values are escaped before Handlebars (HTML + Markdown in the html pass, Markdown only in
+  the text pass), so typed text is never interpreted as markup.
+- `{{field "id"}}` output is inserted after Markdown via slot markers, never parsed as Markdown.
+- Handlebars runs in an isolated instance: `strict` (unknown variables are errors),
+  known helpers only (`if`, `unless`, `each`, `with`, `field`), no partials, no prototype access.
+- Theme brand tokens are format-checked per type (hex color, `https:`/`data:image/` URL,
+  font stack with single quotes only) and fall back to the token default when invalid.
+- `sanitize` needs a DOM: tests that call it use `// @vitest-environment jsdom`.
+- `packages/core` is `"sideEffects": false`: keep module top-level code free of side effects
+  so unused parts are tree-shaken from the web bundle.
 
 ## Commands
 

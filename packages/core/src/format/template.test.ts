@@ -1,13 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { formatIssues } from './issues';
 import { TemplateSchema, type Template } from './schemas';
 import { parseTemplate, serializeTemplate } from './template';
+import { readRepoFile } from '../test/fixtures';
 
-const fixture = readFileSync(
-  new URL('../../../../templates/weekly-report.md', import.meta.url),
-  'utf8',
-);
+const fixture = readRepoFile('templates/weekly-report.md');
 
 function parseOk(source: string): Template {
   const result = parseTemplate(source);

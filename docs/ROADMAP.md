@@ -24,13 +24,13 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 
 ## Step 2 — Core: fields + rendering
 
-- [ ] Field registry with `text`, `textarea`, `list`
-- [ ] `validateValues(template, values)`
-- [ ] `fillBody` (Handlebars, `{{field "id"}}` helper, no prototype access)
-- [ ] `markdownToHtml` (marked), `toPlainText`
-- [ ] `applyTheme` with a default built-in theme + brand tokens
-- [ ] `inlineCss` (juice/client), `sanitize` (DOMPurify)
-- [ ] `render(template, values, theme, brand) → { subject, html, text }`
+- [x] Field registry with `text`, `textarea`, `list`
+- [x] `validateValues(template, values)`
+- [x] `fillBody` (Handlebars, `{{field "id"}}` helper, no prototype access)
+- [x] `markdownToHtml` (marked), `toPlainText`
+- [x] `applyTheme` with a default built-in theme + brand tokens
+- [x] `inlineCss` (juice/client), `sanitize` (DOMPurify)
+- [x] `render(template, values, theme, brand) → { subject, html, text }`
 
 **Done when:** snapshot tests produce expected HTML/text for the fixture template.
 

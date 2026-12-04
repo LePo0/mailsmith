@@ -13,7 +13,28 @@ const nonEmpty = z.string().trim().min(1, 'must not be empty');
 const hexColor = z.string().regex(HEX_COLOR, 'must be a hex color such as "#1a73e8"');
 const imageSource = z
   .string()
-  .regex(/^(?:https:\/\/|data:image\/)/, 'must be an https:// URL or a data:image/ URI');
+  .regex(
+    /^(?:https:\/\/|data:image\/)[^\s"'<>]*$/,
+    'must be an https:// URL or a data:image/ URI, without spaces or quotes',
+  );
+/**
+ * CSS font stack. Only single quotes, so the value is safe both inside a
+ * double-quoted `style="..."` attribute and inside a `<style>` block.
+ */
+const fontStack = z
+  .string()
+  .regex(
+    /^[A-Za-z0-9 ,'-]+$/,
+    'must be a font list such as "Georgia, \'Times New Roman\', serif" (single quotes only)',
+  );
+
+/** Value checks per theme token type (`text` is free text, HTML-escaped when rendered). */
+export const TOKEN_VALUE_SCHEMAS = {
+  color: hexColor,
+  image: imageSource,
+  font: fontStack,
+  text: z.string(),
+} as const;
 
 // ---------------------------------------------------------------------------
 // Template
@@ -75,10 +96,8 @@ export const ThemeTokenSchema = z
   })
   .superRefine((token, ctx) => {
     if (token.default === undefined) return;
-    const check =
-      token.type === 'color' ? hexColor : token.type === 'image' ? imageSource : undefined;
-    const result = check?.safeParse(token.default);
-    if (result && !result.success) {
+    const result = TOKEN_VALUE_SCHEMAS[token.type].safeParse(token.default);
+    if (!result.success) {
       ctx.addIssue({
         code: 'custom',
         path: ['default'],
@@ -114,8 +133,8 @@ export const BrandSchema = z.strictObject({
   /** Public https URL preferred: data URIs are stripped by Gmail on paste. */
   logo: imageSource.optional(),
   /** CSS font stack with web-safe fallbacks. */
-  font: nonEmpty.optional(),
-  /** Markdown signature appended by themes. */
+  font: fontStack.optional(),
+  /** Markdown signature, appended to the email body. */
   signature: z.string().optional(),
 });
 export type Brand = z.infer<typeof BrandSchema>;

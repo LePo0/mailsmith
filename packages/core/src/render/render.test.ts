@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { formatIssues } from '../format/issues';
+import type { Template } from '../format/schemas';
+import { parseTemplate } from '../format/template';
+import { render, type RenderedEmail } from './render';
+import { sanitize } from './sanitize';
+import { readRepoFile } from '../test/fixtures';
+
+const fixture = (() => {
+  const result = parseTemplate(readRepoFile('templates/weekly-report.md'));
+  if (!result.ok) throw new Error(formatIssues(result.issues));
+  return result.value;
+})();
+
+const values = {
+  client: 'ACME & Sons',
+  project: 'Website',
+  week: '49',
+  done: ['Homepage redesign', 'Fixed <script> injection', ''],
+  blockers: 'Waiting for logo files\nfrom marketing',
+};
+
+const brand = {
+  primary: '#0b5394',
+  accent: '#e69138',
+  logo: 'https://example.com/logo.png',
+  font: "Georgia, 'Times New Roman', serif",
+  signature: '**Jane Doe**\nProject manager',
+};
+
+function renderOk(...args: Parameters<typeof render>): RenderedEmail {
+  const result = render(...args);
+  if (!result.ok) throw new Error(formatIssues(result.issues));
+  return result.value;
+}
+
+describe('render (weekly-report fixture)', () => {
+  it('renders subject, html and text with the default theme and a brand', () => {
+    const email = renderOk(fixture, values, undefined, brand);
+    expect(email.subject).toBe('Weekly report 49 – Website');
+    expect(email.html).toMatchSnapshot();
+    expect(email.text).toMatchSnapshot();
+  });
+
+  it('renders without a brand (theme defaults) and without optional fields', () => {
+    const email = renderOk(fixture, { ...values, blockers: '' });
+    expect(email.html).toMatchSnapshot();
+    expect(email.text).not.toContain('Attention points');
+    expect(email.html).not.toContain('<img');
+  });
+
+  it('inlines CSS and removes <style>', () => {
+    const { html } = renderOk(fixture, values, undefined, brand);
+    expect(html).not.toContain('<style');
+    expect(html).toMatch(/<p style="margin: 0 0 12px 0; font-family: Georgia/);
+    expect(html).toContain('border-top: 4px solid #0b5394');
+  });
+
+  it('escapes user values in html and keeps them readable in text', () => {
+    const email = renderOk(fixture, values, undefined, brand);
+    expect(email.html).toContain('Fixed &lt;script&gt; injection');
+    expect(email.html).toContain('ACME &amp; Sons');
+    expect(email.text).toContain('Hello ACME & Sons,');
+    expect(email.text).toContain('- Fixed <script> injection');
+  });
+
+  it('reports missing required values unless partial', () => {
+    const result = render(fixture, {});
+    expect(result.ok).toBe(false);
+    if (!result.ok)
+      expect(result.issues.map((i) => i.path)).toEqual(['client', 'project', 'week', 'done']);
+    expect(render(fixture, {}, undefined, undefined, { partial: true }).ok).toBe(true);
+  });
+});
+
+describe('render security', () => {
+  const evil: Template = {
+    formatVersion: 1,
+    name: 'Evil',
+    subject: 'x',
+    fields: [{ id: 'a', type: 'text' }],
+    body: [
+      'Hi {{a}}',
+      '',
+      '<img src=x onerror="alert(1)"><script>alert(2)</script>[link](javascript:alert(3))',
+      '<iframe src="https://e.com"></iframe>',
+    ].join('\n'),
+  };
+
+  it('strips scripts, event handlers, javascript: URLs and iframes', () => {
+    const { html } = renderOk(evil, { a: '<svg onload=alert(4)>' });
+    expect(html).not.toMatch(/<script|<iframe|javascript:/i);
+    expect(html).not.toMatch(/<[^>]*\son\w+=/i); // no event handler attribute on any tag
+    expect(html).toContain('<a style="color: #2563eb;">link</a>'); // href dropped
+    expect(html).toContain('&lt;svg onload=alert(4)&gt;');
+  });
+
+  it('reports template errors instead of throwing', () => {
+    const result = render({ ...evil, body: '{{#each}}' }, { a: 'x' });
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe('sanitize', () => {
+  it('keeps email layout markup and inline styles', () => {
+    const html =
+      '<table role="presentation" width="600"><tr><td style="color: red">x</td></tr></table>';
+    expect(sanitize(html)).toBe(
+      html.replace('<tr>', '<tbody><tr>').replace('</tr>', '</tr></tbody>'),
+    );
+  });
+});
