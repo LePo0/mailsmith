@@ -150,4 +150,28 @@ describe('seedDatabase', () => {
       BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
     ]);
   });
+
+  it('updates unedited built-ins on upgrade, never ones the user edited', async () => {
+    const db = createTestDatabase();
+    await seedDatabase(db);
+    const repo = templatesRepo(db);
+    const weekly = (await repo.get(BUILT_IN_TEMPLATE_IDS.weeklyReport))!.template;
+    const meeting = (await repo.get(BUILT_IN_TEMPLATE_IDS.meetingFollowUp))!.template;
+    // State of a seed-3 database: old built-in versions, one of them edited by the user.
+    const old = { ...weekly, fields: weekly.fields.filter((field) => field.id !== 'next') };
+    await repo.save(old, { id: BUILT_IN_TEMPLATE_IDS.weeklyReport, builtIn: true });
+    await repo.save(
+      { ...meeting, name: 'My meeting recap' },
+      { id: BUILT_IN_TEMPLATE_IDS.meetingFollowUp, builtIn: false },
+    );
+    await db.meta.put({ key: 'seedVersion', value: 3 });
+
+    await seedDatabase(db);
+    const updated = (await repo.get(BUILT_IN_TEMPLATE_IDS.weeklyReport))!;
+    expect(updated.builtIn).toBe(true);
+    expect(updated.template.fields.map((field) => field.id)).toContain('next');
+    expect((await repo.get(BUILT_IN_TEMPLATE_IDS.meetingFollowUp))!.template.name).toBe(
+      'My meeting recap',
+    );
+  });
 });

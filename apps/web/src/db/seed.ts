@@ -15,16 +15,23 @@ function load<T>(result: ParseResult<T>): T {
   return result.value;
 }
 
-/** `since`: the seed version that introduced the built-in. */
+/**
+ * `since`: the seed version that introduced the built-in.
+ * `updated`: the last seed version that changed it; existing copies the user has
+ * not edited (still `builtIn`) are replaced by the new version.
+ */
 const builtInTemplates = () => [
   {
     id: BUILT_IN_TEMPLATE_IDS.weeklyReport,
     since: 1,
+    updated: 4, // "Planned next week" list
+
     template: load(parseTemplate(weeklyReportSource)),
   },
   {
     id: BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
     since: 3,
+    updated: 4, // date field
     template: load(parseTemplate(meetingFollowUpSource)),
   },
 ];
@@ -36,7 +43,8 @@ const builtInThemes = () => [
 
 /**
  * Adds the built-ins introduced after the seed version already applied (all of
- * them on first launch). A built-in the user deleted is never added back.
+ * them on first launch) and updates unedited ones changed since. A built-in the
+ * user deleted is never added back; one the user edited is never overwritten.
  */
 export async function seedDatabase(db: MailsmithDb): Promise<boolean> {
   return db.transaction('rw', db.templates, db.themes, db.meta, async () => {
@@ -45,10 +53,11 @@ export async function seedDatabase(db: MailsmithDb): Promise<boolean> {
     if (version >= SEED_VERSION) return false;
 
     const templates = templatesRepo(db);
-    for (const { id, since, template } of builtInTemplates()) {
-      if (since > version && !(await db.templates.get(id))) {
-        await templates.save(template, { id, builtIn: true });
-      }
+    for (const { id, since, updated, template } of builtInTemplates()) {
+      const existing = await db.templates.get(id);
+      const add = since > version && !existing;
+      const update = updated > version && since <= version && existing?.builtIn === true;
+      if (add || update) await templates.save(template, { id, builtIn: true });
     }
     const themes = themesRepo(db);
     for (const { id, since, theme } of builtInThemes()) {

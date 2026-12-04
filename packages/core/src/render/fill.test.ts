@@ -120,3 +120,21 @@ describe('escapeMarkdown', () => {
     expect(escapeMarkdown('1. *a* [b](c) #d')).toBe('1\\. \\*a\\* \\[b\\]\\(c\\) \\#d');
   });
 });
+
+describe('blank list items', () => {
+  it('are ignored by {{#if}} and {{#each}}', () => {
+    const template: Template = {
+      formatVersion: 1,
+      name: 'T',
+      subject: '',
+      fields: [{ id: 'items', type: 'list', optional: true }],
+      body: '{{#if items}}Items:{{#each items}} {{this}}{{/each}}{{else}}None{{/if}}',
+    };
+    const fill = (items: string[]) => {
+      const result = fillBody(template, { items }, 'text');
+      return result.ok ? result.value.markdown : result.issues;
+    };
+    expect(fill(['', '  '])).toBe('None');
+    expect(fill(['a', ' ', 'b'])).toBe('Items: a b');
+  });
+});

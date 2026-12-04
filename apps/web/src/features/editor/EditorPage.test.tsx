@@ -223,6 +223,6 @@ describe('Template editor: select options and locale', () => {
 
     const saved = (await templatesRepo(db).get(BUILT_IN_TEMPLATE_IDS.weeklyReport))!.template;
     expect(saved.locale).toBe('fr-FR');
-    expect(saved.fields.at(-1)).toEqual({ id: 'field6', type: 'select', options: ['Low', 'High'] });
+    expect(saved.fields.at(-1)).toEqual({ id: 'field7', type: 'select', options: ['Low', 'High'] });
   });
 });
