@@ -13,6 +13,12 @@ All notable changes to this project are documented here. The format follows
   `{{#each}}` in the body; edit the sub-fields in the template editor.
 - Built-in "Project status" template: one update covering several projects.
 
+### Fixed
+
+- Copy on phones and tablets: the email is now copied like a selection of the rendered page,
+  which mobile email apps paste with formatting more often. "Email app" (`mailto:`) stays plain
+  text: links cannot carry formatting.
+
 ## [0.2.0] - 2026-12-04
 
 ### Added

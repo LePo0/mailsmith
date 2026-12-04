@@ -1,4 +1,12 @@
-import { canShareText, copyEmail, copyText, mailtoUrl, shareEmail, type OutputEnv } from './output';
+import {
+  canShareText,
+  copyBySelection,
+  copyEmail,
+  copyText,
+  mailtoUrl,
+  shareEmail,
+  type OutputEnv,
+} from './output';
 
 class FakeClipboardItem {
   constructor(readonly items: Record<string, Blob>) {}
@@ -40,8 +48,95 @@ describe('copyEmail', () => {
     expect(await copyEmail(email, env)).toBe('text');
   });
 
+  it('tries a selection copy first on touch devices, then the clipboard API', async () => {
+    const cb = clipboard();
+    const Item = FakeClipboardItem as unknown as typeof ClipboardItem;
+    const selectionCopy = vi.fn(() => true);
+    expect(
+      await copyEmail(email, {
+        clipboard: cb,
+        ClipboardItem: Item,
+        selectionCopy,
+        preferSelection: true,
+      }),
+    ).toBe('rich');
+    expect(selectionCopy).toHaveBeenCalledWith(email.html);
+    expect(cb.write).not.toHaveBeenCalled();
+
+    const refused = vi.fn(() => false);
+    const env = {
+      clipboard: cb,
+      ClipboardItem: Item,
+      selectionCopy: refused,
+      preferSelection: true,
+    };
+    expect(await copyEmail(email, env)).toBe('rich');
+    expect(cb.write).toHaveBeenCalledOnce();
+  });
+
+  it('does not use the selection copy on desktop', async () => {
+    const selectionCopy = vi.fn(() => true);
+    const env = {
+      clipboard: clipboard(),
+      ClipboardItem: FakeClipboardItem as unknown as typeof ClipboardItem,
+      selectionCopy,
+    };
+    expect(await copyEmail(email, env)).toBe('rich');
+    expect(selectionCopy).not.toHaveBeenCalled();
+  });
+
   it('reports failure without a clipboard', async () => {
     expect(await copyEmail(email, {})).toBe('failed');
+  });
+});
+
+describe('copyBySelection', () => {
+  /** Stubs `execCommand` in the copy frame (it has its own Document realm). */
+  function stubFrameCopy(execCommand: (this: Document, command: string) => boolean) {
+    const append = document.body.append.bind(document.body);
+    const spy = vi.fn(execCommand);
+    vi.spyOn(document.body, 'append').mockImplementation((...nodes) => {
+      append(...nodes);
+      const frame = nodes[0] as HTMLIFrameElement;
+      frame.contentDocument!.execCommand = spy;
+    });
+    return spy;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('copies a selection of the email inside an isolated frame, then cleans up', () => {
+    let selected = '';
+    let html = '';
+    let isolated = false;
+    const execCommand = stubFrameCopy(function () {
+      isolated = this !== document;
+      selected = this.getSelection()!.toString();
+      html = this.body.innerHTML;
+      return true;
+    });
+    expect(copyBySelection('<p><b>Hi</b> there</p>')).toBe(true);
+    expect(execCommand).toHaveBeenCalledWith('copy');
+    expect(isolated).toBe(true);
+    expect(selected).toBe('Hi there');
+    expect(html).toBe('<p><b>Hi</b> there</p>');
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('returns false when the browser refuses the copy command', () => {
+    stubFrameCopy(() => false);
+    expect(copyBySelection('<p>x</p>')).toBe(false);
+    expect(document.querySelector('iframe')).toBeNull();
+  });
+
+  it('returns false when the copy command throws', () => {
+    stubFrameCopy(() => {
+      throw new Error('unsupported');
+    });
+    expect(copyBySelection('<p>x</p>')).toBe(false);
+    expect(document.querySelector('iframe')).toBeNull();
   });
 });
 
