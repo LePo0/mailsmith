@@ -111,3 +111,37 @@ describe('sanitize', () => {
     );
   });
 });
+
+describe('render with date, number and select fields', () => {
+  const template = (locale?: string): Template => ({
+    formatVersion: 1,
+    name: 'Invoice reminder',
+    ...(locale && { locale }),
+    subject: 'Invoice due {{due}}',
+    fields: [
+      { id: 'due', type: 'date' },
+      { id: 'amount', type: 'number' },
+      { id: 'tone', type: 'select', options: ['Friendly', 'Firm'] },
+      { id: 'late', type: 'number', optional: true },
+    ],
+    body: 'Amount: {{amount}} ({{tone}}), due {{field "due"}}.{{#if late}} Late: {{late}} days.{{/if}}\n',
+  });
+  const values = { due: '2026-12-04', amount: 1234.5, tone: 'Firm', late: 0 };
+
+  it('formats dates and numbers in English by default', () => {
+    const email = renderOk(template(), values);
+    expect(email.subject).toBe('Invoice due December 4, 2026');
+    expect(email.text).toBe('Amount: 1,234.5 (Firm), due December 4, 2026. Late: 0 days.');
+    expect(email.html).toContain('Amount: 1,234.5 (Firm), due December 4, 2026.');
+  });
+
+  it('uses the template locale', () => {
+    const email = renderOk(template('fr-FR'), values);
+    expect(email.subject).toBe('Invoice due 4 décembre 2026');
+    expect(email.text).toContain('Amount: 1 234,5 (Firm)');
+  });
+
+  it('treats empty dates and numbers as falsy in {{#if}}', () => {
+    expect(renderOk(template(), { ...values, late: null }).text).not.toContain('Late');
+  });
+});

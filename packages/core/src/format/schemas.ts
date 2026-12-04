@@ -9,6 +9,20 @@ const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const identifier = z
   .string()
   .regex(IDENTIFIER, 'must start with a letter or "_" and contain only letters, digits and "_"');
+/** Default for templates without a `locale`. */
+export const DEFAULT_LOCALE = 'en-US';
+
+function isLocale(value: string): boolean {
+  try {
+    return (
+      Intl.getCanonicalLocales(value).length === 1 &&
+      /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*$/.test(value)
+    );
+  } catch {
+    return false;
+  }
+}
+
 const nonEmpty = z.string().trim().min(1, 'must not be empty');
 const hexColor = z.string().regex(HEX_COLOR, 'must be a hex color such as "#1a73e8"');
 const imageSource = z
@@ -46,6 +60,8 @@ export const FieldSchema = z.strictObject({
   type: z.string().regex(/^[a-z][a-z0-9-]*$/, 'must be a lowercase type name such as "text"'),
   label: nonEmpty.optional(),
   optional: z.boolean().optional(),
+  /** Choices of a `select` field. */
+  options: z.array(nonEmpty).min(1, 'must list at least one option').optional(),
 });
 export type Field = z.infer<typeof FieldSchema>;
 
@@ -68,6 +84,11 @@ export const TemplateFrontmatterSchema = z.strictObject({
   formatVersion: z.literal(TEMPLATE_FORMAT_VERSION),
   name: nonEmpty,
   description: z.string().optional(),
+  /** Language of the email (BCP 47, e.g. "fr-FR"), used to format dates and numbers. */
+  locale: z
+    .string()
+    .refine(isLocale, 'must be a language tag such as "en-US" or "fr-FR"')
+    .optional(),
   /** Handlebars string, may reference field ids. */
   subject: z.string(),
   fields: fieldList.default([]),

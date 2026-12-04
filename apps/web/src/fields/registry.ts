@@ -1,5 +1,8 @@
 import type { ComponentType } from 'react';
+import { DateEditor } from './DateEditor';
 import { ListEditor } from './ListEditor';
+import { NumberEditor } from './NumberEditor';
+import { SelectEditor } from './SelectEditor';
 import { TextareaEditor } from './TextareaEditor';
 import { TextEditor } from './TextEditor';
 import type { FieldEditorProps } from './types';
@@ -19,6 +22,9 @@ export const fieldEditors: Readonly<Record<string, FieldEditor>> = {
   text: { component: TextEditor },
   textarea: { component: TextareaEditor },
   list: { component: ListEditor, hintKey: 'compose.listHint' },
+  date: { component: DateEditor },
+  number: { component: NumberEditor },
+  select: { component: SelectEditor },
 };
 
 export function getFieldEditor(type: string): FieldEditor | undefined {

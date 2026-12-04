@@ -70,7 +70,8 @@
     "copyFailed": "Could not copy: clipboard access was refused.",
     "shareFailed": "Could not open the share sheet.",
     "fixErrors": "Fill in the required fields first.",
-    "templateErrors": "This template has errors:"
+    "templateErrors": "This template has errors:",
+    "selectPlaceholder": "Choose…"
   },
   "editor": {
     "title": "Template editor",
@@ -105,10 +106,16 @@
     "moveDown": "Move {{name}} down",
     "removeField": "Remove {{name}}",
     "addField": "Add a field",
+    "fieldOptions": "Choices (one per line)",
+    "locale": "Email language (for dates and numbers)",
+    "localeDefault": "Default ({{name}})",
     "types": {
       "text": "Short text",
       "textarea": "Long text",
-      "list": "List"
+      "list": "List",
+      "date": "Date",
+      "number": "Number",
+      "select": "Choice list"
     }
   },
   "brand": {

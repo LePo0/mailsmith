@@ -1,4 +1,18 @@
 import type { z } from 'zod';
+import type { Field } from '../format/schemas';
+
+/** What a field type needs to know about the field and the email when rendering. */
+export interface FieldContext {
+  field: Field;
+  /** BCP 47 language tag used to format dates and numbers. */
+  locale: string;
+}
+
+/** A problem with a field definition, `path` relative to the field (e.g. "options"). */
+export interface FieldDefinitionIssue {
+  path: string;
+  message: string;
+}
 
 /**
  * Behavior of one field type. Plain data + pure functions, no classes.
@@ -13,8 +27,19 @@ export interface FieldType<V> {
   isEmpty(value: V): boolean;
   /** Block types (e.g. lists) are rendered as their own paragraph by `{{field "id"}}`. */
   block: boolean;
+  /** Whether the field definition uses `options` (required then). */
+  usesOptions?: boolean;
+  /** Extra checks of the field definition, beyond the shared schema. */
+  checkField?(field: Field): FieldDefinitionIssue[];
+  /** Fixes a schema-valid value that no longer fits the field (e.g. a removed option). */
+  normalize?(value: V, field: Field): V;
+  /**
+   * Text used for `{{id}}` in the body and subject. Without it, the raw value is used
+   * (strings, and arrays for `{{#each}}`).
+   */
+  format?(value: V, context: FieldContext): string;
   /** HTML used by the `{{field "id"}}` helper. Must escape user text. */
-  toHtml(value: V): string;
+  toHtml(value: V, context: FieldContext): string;
   /** Plain-text version used by the `{{field "id"}}` helper. */
-  toText(value: V): string;
+  toText(value: V, context: FieldContext): string;
 }

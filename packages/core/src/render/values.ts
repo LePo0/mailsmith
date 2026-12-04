@@ -1,4 +1,4 @@
-import { getFieldType } from '../fields';
+import { coerceValue, getFieldType } from '../fields';
 import type { FormatIssue, ParseResult } from '../format/issues';
 import type { Template } from '../format/schemas';
 
@@ -8,14 +8,15 @@ export type Values = Record<string, unknown>;
 export interface ValidateOptions {
   /**
    * When true, missing or empty required fields are not reported (live preview
-   * while the user is still typing). Type errors are always reported.
+   * while the user is still typing).
    */
   partial?: boolean;
 }
 
 /**
  * Checks values against the template's fields and returns a complete set:
- * every field present, missing values replaced by the type's default.
+ * every field present; missing, invalid or stale values (e.g. a draft saved
+ * before a field changed type) replaced by the type's default.
  * Unknown keys in `values` are dropped.
  */
 export function validateValues(
@@ -36,16 +37,7 @@ export function validateValues(
       return;
     }
     const raw = Object.hasOwn(values, field.id) ? values[field.id] : undefined;
-    if (raw === undefined) {
-      result[field.id] = structuredClone(fieldType.defaultValue);
-    } else {
-      const parsed = fieldType.schema.safeParse(raw);
-      if (!parsed.success) {
-        issues.push({ path: field.id, message: `has an invalid value for a ${field.type} field` });
-        return;
-      }
-      result[field.id] = parsed.data;
-    }
+    result[field.id] = coerceValue(field, raw);
     if (!options.partial && !field.optional && fieldType.isEmpty(result[field.id])) {
       issues.push({ path: field.id, message: 'is required' });
     }

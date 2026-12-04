@@ -39,18 +39,31 @@ describe('validateValues', () => {
     });
   });
 
-  it('always reports values of the wrong type', () => {
+  it('replaces values of the wrong type (stale drafts) with the default', () => {
     expect(validateValues(template, { name: 'A', items: 'x' }, { partial: true })).toEqual({
+      ok: true,
+      value: { name: 'A', items: [], notes: '' },
+    });
+    expect(validateValues(template, { name: 'A', items: 'x' })).toMatchObject({
       ok: false,
-      issues: [{ path: 'items', message: 'has an invalid value for a list field' }],
+      issues: [{ path: 'items', message: 'is required' }],
+    });
+  });
+
+  it('drops a select choice that is no longer an option', () => {
+    const t = { ...template, fields: [{ id: 's', type: 'select', options: ['A', 'B'] }] };
+    expect(validateValues(t, { s: 'B' })).toEqual({ ok: true, value: { s: 'B' } });
+    expect(validateValues(t, { s: 'C' }, { partial: true })).toEqual({
+      ok: true,
+      value: { s: '' },
     });
   });
 
   it('reports unknown field types', () => {
-    const t = { ...template, fields: [{ id: 'd', type: 'date' }] };
+    const t = { ...template, fields: [{ id: 'd', type: 'color' }] };
     expect(validateValues(t, {})).toMatchObject({
       ok: false,
-      issues: [{ path: 'fields[0].type', message: '"date" is not a known field type' }],
+      issues: [{ path: 'fields[0].type', message: '"color" is not a known field type' }],
     });
   });
 

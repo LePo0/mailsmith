@@ -6,7 +6,7 @@ subject: "Follow-up: {{topic}} ({{date}})"
 fields:
   - { id: recipient, type: text, label: Recipient name }
   - { id: topic, type: text, label: Meeting topic }
-  - { id: date, type: text, label: Meeting date }
+  - { id: date, type: date, label: Meeting date }
   - { id: decisions, type: list, label: Decisions }
   - { id: actions, type: list, label: Next steps }
   - { id: notes, type: textarea, label: Other notes, optional: true }

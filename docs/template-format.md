@@ -29,13 +29,14 @@ Hello {{client}},
 
 ## Frontmatter
 
-| Key             | Required | Description                                                          |
-| --------------- | -------- | -------------------------------------------------------------------- |
-| `formatVersion` | yes      | Always `1` for now. Older versions are migrated when a file is read. |
-| `name`          | yes      | Shown in the library. Must not be empty.                             |
-| `description`   | no       | One sentence shown under the name.                                   |
-| `subject`       | yes      | Email subject. Can use `{{fieldId}}` (plain text, one line).         |
-| `fields`        | no       | The form, in order. Each field is `{ id, type, label?, optional? }`. |
+| Key             | Required | Description                                                                      |
+| --------------- | -------- | -------------------------------------------------------------------------------- |
+| `formatVersion` | yes      | Always `1` for now. Older versions are migrated when a file is read.             |
+| `name`          | yes      | Shown in the library. Must not be empty.                                         |
+| `description`   | no       | One sentence shown under the name.                                               |
+| `locale`        | no       | Language of the email, e.g. `fr-FR`: formats dates and numbers. Default `en-US`. |
+| `subject`       | yes      | Email subject. Can use `{{fieldId}}` (plain text, one line).                     |
+| `fields`        | no       | The form, in order. Each field is `{ id, type, label?, optional?, options? }`.   |
 
 Unknown keys are errors (so typos such as `labell:` are caught), and each error says on which
 line it is.
@@ -48,16 +49,29 @@ line it is.
 | `type`     | One of the field types below.                                                            |
 | `label`    | Form label. Defaults to the `id`.                                                        |
 | `optional` | `true` if the email can be copied with this field empty. Fields are required by default. |
+| `options`  | `select` fields only: the choices, e.g. `options: [Friendly, Firm]`.                     |
 
 ### Field types
 
-| Type       | Form input        | `{{id}}` in the body | `{{field "id"}}` in the body              |
-| ---------- | ----------------- | -------------------- | ----------------------------------------- |
-| `text`     | One line          | The text             | The text                                  |
-| `textarea` | Several lines     | The text             | The text, line breaks kept                |
-| `list`     | One item per line | —                    | A bulleted list (empty lines are ignored) |
+| Type       | Form input                 | `{{id}}` in the body                               | `{{field "id"}}` in the body              |
+| ---------- | -------------------------- | -------------------------------------------------- | ----------------------------------------- |
+| `text`     | One line                   | The text                                           | The text                                  |
+| `textarea` | Several lines              | The text                                           | The text, line breaks kept                |
+| `list`     | One item per line          | —                                                  | A bulleted list (empty lines are ignored) |
+| `date`     | Date picker                | Long date: "December 4, 2026", "4 décembre 2026"   | Same                                      |
+| `number`   | Number (numeric keyboard)  | With the locale's separators: "1,234.5", "1 234,5" | Same                                      |
+| `select`   | One choice among `options` | The chosen option                                  | The chosen option                         |
 
-More types (`date`, `number`, `select`…) are planned; see the roadmap.
+Dates and numbers are formatted with the template's `locale`. An empty date or number is falsy,
+so `{{#if amount}}…{{/if}}` hides a part when it is not filled (`0` counts as filled).
+
+```yaml
+locale: fr-FR
+fields:
+  - { id: due, type: date, label: Due date }
+  - { id: amount, type: number, label: Amount }
+  - { id: tone, type: select, label: Tone, options: [Friendly, Firm] }
+```
 
 ## Body
 

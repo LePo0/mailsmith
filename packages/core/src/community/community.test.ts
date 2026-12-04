@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkFieldTypes } from '../fields/registry';
 import { formatIssues } from '../format/issues';
-import type { Template, Theme } from '../format/schemas';
+import type { Field, Template, Theme } from '../format/schemas';
 import { parseTemplate, serializeTemplate } from '../format/template';
 import { serializeTheme } from '../format/theme';
 import { parseThemeImport } from '../render/check-theme';
@@ -25,13 +25,24 @@ function list(dir: string): string[] {
     .sort();
 }
 
+function sampleValue(field: Field): unknown {
+  switch (field.type) {
+    case 'list':
+      return ['First item', 'Second item'];
+    case 'date':
+      return '2026-12-04';
+    case 'number':
+      return 42;
+    case 'select':
+      return field.options?.[0] ?? '';
+    default:
+      return `Sample ${field.label ?? field.id}`;
+  }
+}
+
+/** A filled value for every field, so required-field checks pass. */
 function sampleValues(template: Template): Values {
-  return Object.fromEntries(
-    template.fields.map((field) => [
-      field.id,
-      field.type === 'list' ? ['First item', 'Second item'] : `Sample ${field.label ?? field.id}`,
-    ]),
-  );
+  return Object.fromEntries(template.fields.map((field) => [field.id, sampleValue(field)]));
 }
 
 const templateFiles = list('templates');

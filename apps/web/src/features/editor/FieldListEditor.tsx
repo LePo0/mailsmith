@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { NativeSelect } from '@/components/ui/native-select';
 import { moveRow, newField, type FieldRow } from './fieldRows';
 
@@ -11,6 +12,9 @@ const TYPE_KEYS = {
   text: 'editor.types.text',
   textarea: 'editor.types.textarea',
   list: 'editor.types.list',
+  date: 'editor.types.date',
+  number: 'editor.types.number',
+  select: 'editor.types.select',
 } as const;
 
 export function FieldListEditor({
@@ -85,6 +89,19 @@ export function FieldListEditor({
                   />
                   {t('editor.fieldOptional')}
                 </label>
+                {fieldTypes[field.type]?.usesOptions && (
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <Label htmlFor={`${key}-options`}>{t('editor.fieldOptions')}</Label>
+                    <Textarea
+                      id={`${key}-options`}
+                      rows={3}
+                      value={(field.options ?? []).join('\n')}
+                      onChange={(event) =>
+                        update(index, { options: event.target.value.split('\n') })
+                      }
+                    />
+                  </div>
+                )}
               </fieldset>
               <div className="mt-2 flex justify-end gap-1">
                 <Button
