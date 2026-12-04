@@ -27,7 +27,18 @@
     "empty": "Aucun modèle pour l'instant.",
     "fieldCount_one": "{{count}} champ",
     "fieldCount_other": "{{count}} champs",
-    "use": "Utiliser"
+    "use": "Utiliser",
+    "new": "Nouveau modèle",
+    "import": "Importer un .md",
+    "importFiles": "Fichiers de modèles à importer",
+    "imported_one": "{{count}} modèle importé.",
+    "imported_other": "{{count}} modèles importés.",
+    "importFailed_one": "{{count}} fichier n'a pas pu être importé :",
+    "importFailed_other": "{{count}} fichiers n'ont pas pu être importés :",
+    "export": "Exporter en .md",
+    "exportOne": "Exporter {{name}} en .md",
+    "edit": "Modifier",
+    "editOne": "Modifier {{name}}"
   },
   "compose": {
     "title": "Rédiger",
@@ -59,7 +70,43 @@
     "templateErrors": "Ce modèle contient des erreurs :"
   },
   "editor": {
-    "title": "Éditeur de modèle"
+    "title": "Éditeur de modèle",
+    "description": "Les modifications sont enregistrées quand vous cliquez sur Enregistrer.",
+    "unsaved": "Modifications non enregistrées.",
+    "pickTemplate": "Choisissez un modèle à modifier, ou créez-en un.",
+    "newTemplateName": "Nouveau modèle",
+    "newTemplateGreeting": "Bonjour",
+    "save": "Enregistrer",
+    "saved": "Modèle enregistré.",
+    "duplicate": "Dupliquer",
+    "delete": "Supprimer",
+    "copyName": "{{name}} (copie)",
+    "deleteConfirm": "Supprimer « {{name}} » ? Les valeurs saisies pour ce modèle sont aussi supprimées.",
+    "leaveConfirm": "Quitter sans enregistrer vos modifications ?",
+    "fixErrors": "Corrigez d'abord les erreurs du modèle.",
+    "details": "Informations",
+    "name": "Nom",
+    "descriptionLabel": "Description (facultative)",
+    "subject": "Objet (balises de champ comme {{tag}} autorisées)",
+    "body": "Corps",
+    "bodyHint": "Markdown avec des balises de champ : {{tag}}, des blocs conditionnels {{block}}, et {{list}} pour les listes.",
+    "previewHint": "Rempli avec des valeurs d'exemple.",
+    "previewErrors": "L'aperçu ne peut pas être affiché :",
+    "noFields": "Aucun champ pour l'instant.",
+    "fieldLegend": "Champ {{name}}",
+    "fieldId": "Identifiant (utilisé dans le corps)",
+    "fieldType": "Type",
+    "fieldLabel": "Libellé",
+    "fieldOptional": "Facultatif",
+    "moveUp": "Monter {{name}}",
+    "moveDown": "Descendre {{name}}",
+    "removeField": "Supprimer {{name}}",
+    "addField": "Ajouter un champ",
+    "types": {
+      "text": "Texte court",
+      "textarea": "Texte long",
+      "list": "Liste"
+    }
   },
   "brand": {
     "title": "Marque",
@@ -72,5 +119,18 @@
   },
   "notFound": {
     "title": "Page introuvable"
+  },
+  "backup": {
+    "title": "Sauvegarde",
+    "description": "Enregistrez tous vos modèles, thèmes, identité visuelle et valeurs saisies dans un fichier .zip. Utile pour transférer vos données vers un autre appareil.",
+    "export": "Exporter une sauvegarde (.zip)",
+    "exported": "Sauvegarde téléchargée.",
+    "restore": "Restaurer une sauvegarde",
+    "restoreFile": "Fichier de sauvegarde à restaurer",
+    "restoreConfirm": "Restaurer cette sauvegarde ? Les éléments de même identifiant sont remplacés ; les autres données sont conservées.",
+    "restored_one": "Sauvegarde restaurée ({{count}} modèle).",
+    "restored_other": "Sauvegarde restaurée ({{count}} modèles).",
+    "restoreFailed": "Cette sauvegarde n'a pas pu être restaurée.",
+    "invalid": "Ce fichier n'est pas une sauvegarde valide :"
   }
 }

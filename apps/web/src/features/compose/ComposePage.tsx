@@ -9,10 +9,12 @@ import {
 } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Copy, Mail, RotateCcw, Share2, Type } from 'lucide-react';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
+import { Toast } from '@/components/Toast';
+import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
 import { brandRepo, BUILT_IN_THEME_IDS, templatesRepo, themesRepo, useDb } from '@/db';
 import { ComposeForm } from './ComposeForm';
@@ -20,7 +22,6 @@ import { EmailPreview } from './EmailPreview';
 import { fieldInputId } from './fields';
 import { canShareText, copyEmail, copyText, mailtoUrl, shareEmail } from './output';
 import { TemplatePicker } from './TemplatePicker';
-import { Toast, type ToastMessage } from './Toast';
 import { useDraftValues } from './useDraftValues';
 
 export function ComposePage() {
@@ -66,10 +67,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   );
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const [showErrors, setShowErrors] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const clearToast = useCallback(() => setToast(null), []);
-  const notify = (text: string, tone: ToastMessage['tone'] = 'success') =>
-    setToast({ id: Date.now(), text, tone });
+  const { toast, notify, clear: clearToast } = useToast();
 
   const deferredValues = useDeferredValue(values);
   const preview = useMemo(

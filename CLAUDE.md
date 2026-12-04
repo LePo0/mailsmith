@@ -44,6 +44,7 @@ mailsmith/
 │  ├─ format/      # parse/serialize .md frontmatter, zod schemas, formatVersion migrations
 │  ├─ fields/      # field type registry (one file per type)
 │  ├─ render/      # pipeline: fill → markdown → theme → inline → sanitize
+│  ├─ backup/      # .zip backup of all data (createBackup / readBackup)
 │  └─ index.ts     # public API only
 ├─ apps/web/src/
 │  ├─ app/         # layout, routes, navigation
@@ -105,6 +106,14 @@ mailsmith/
   injectable `OutputEnv` (tested without a browser). Copy is blocked until required fields are
   filled; the preview renders in `partial` mode. Compose is a lazy route so the render pipeline
   stays out of the main bundle.
+- **Files:** `lib/files.ts` `saveFile()` downloads on desktop and opens the share sheet on touch
+  devices (`pointer: coarse` + `navigator.canShare({ files })`); imports use a native file input
+  (`FilePickerButton`). `db/transfer.ts` holds template `.md` import/export and the `.zip` backup:
+  imports are validated (`parseTemplate` + `checkFieldTypes`) and never partially applied.
+- **Template editor:** a working copy saved explicitly (unsaved changes block navigation);
+  validated with `validateTemplate` + `checkFieldTypes`; preview uses sample values in `partial`
+  mode. Editor is a lazy route (CodeMirror). In tests, mock `features/editor/CodeEditor` with a
+  textarea (CodeMirror needs layout APIs jsdom lacks).
 - **Tests:** `fake-indexeddb` provides IndexedDB in Vitest; use `createTestDatabase()` for a
   fresh database per test.
 
@@ -193,6 +202,10 @@ Rendering rules (`packages/core/src/render`):
 - `sanitize` needs a DOM: tests that call it use `// @vitest-environment jsdom`.
 - `packages/core` is `"sideEffects": false`: keep module top-level code free of side effects
   so unused parts are tree-shaken from the web bundle.
+
+Backup (`packages/core/src/backup`): a `.zip` with `manifest.json` (`backupVersion`), canonical
+`templates/*.md` and `themes/*.theme.md`, `brand.json` and `drafts.json`. `readBackup` validates
+every entry before returning anything; newer `backupVersion`s are rejected.
 
 ## Commands
 

@@ -61,12 +61,12 @@ documented in `docs/mobile-paste-results.md`.
 
 ## Step 5 — Template management
 
-- [ ] Create / edit / duplicate / delete templates
-- [ ] Field list editor (add, reorder, type, label, optional)
-- [ ] Body editor (CodeMirror, Markdown + Handlebars) with live preview
-- [ ] Import `.md` (validate, show errors) / export `.md`
-- [ ] Export / import all data as a `.zip` backup
-- [ ] Export / import works from mobile (file picker + share sheet)
+- [x] Create / edit / duplicate / delete templates
+- [x] Field list editor (add, reorder, type, label, optional)
+- [x] Body editor (CodeMirror, Markdown + Handlebars) with live preview
+- [x] Import `.md` (validate, show errors) / export `.md`
+- [x] Export / import all data as a `.zip` backup
+- [x] Export / import works from mobile (file picker + share sheet)
 
 **Done when:** a template created in the app, exported, then re-imported is identical.
 

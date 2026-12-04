@@ -2,8 +2,9 @@ import { Document, LineCounter, Scalar, isCollection, isPair, parseDocument, vis
 import type { Node } from 'yaml';
 import type { z } from 'zod';
 import { normalizeSource, splitFrontmatter } from './frontmatter';
-import { formatPath, type FormatIssue, type ParseResult, type PathSegment } from './issues';
+import type { ParseResult, PathSegment } from './issues';
 import { migrate, type MigrationPlan, type RawData } from './migrate';
+import { zodIssues } from './zod-issues';
 
 interface Located {
   doc: Document;
@@ -20,43 +21,6 @@ function lineOf(loc: Located, path: readonly PathSegment[]): number | undefined 
     if (range) return loc.lineCounter.linePos(range[0]).line + loc.firstLine - 1;
   }
   return undefined;
-}
-
-function valueAt(data: unknown, path: readonly PathSegment[]): unknown {
-  let current = data;
-  for (const seg of path) {
-    if (typeof current !== 'object' || current === null) return undefined;
-    current = (current as Record<PathSegment, unknown>)[seg];
-  }
-  return current;
-}
-
-function toPath(path: readonly PropertyKey[]): PathSegment[] {
-  return path.map((seg) => (typeof seg === 'symbol' ? String(seg) : seg));
-}
-
-/** Turns Zod issues into readable, line-located issues. */
-function zodIssues(error: z.ZodError, data: unknown, loc: Located): FormatIssue[] {
-  return error.issues.flatMap((issue): FormatIssue[] => {
-    const path = toPath(issue.path);
-    if (issue.code === 'unrecognized_keys') {
-      return issue.keys.map((key) => ({
-        path: formatPath([...path, key]),
-        message: 'is not a known property',
-        line: lineOf(loc, [...path, key]),
-      }));
-    }
-    let message = issue.message;
-    if (issue.code === 'invalid_type') {
-      message =
-        valueAt(data, path) === undefined ? 'is required' : `must be of type ${issue.expected}`;
-    } else if (issue.code === 'invalid_value' && path.join() === 'formatVersion') {
-      message = `must be ${String(issue.values[0])}`;
-    } else if (issue.code === 'invalid_value') {
-      message = `must be one of: ${issue.values.map(String).join(', ')}`;
-    }
-    return [{ path: formatPath(path), message, line: lineOf(loc, path) }];
-  });
 }
 
 /**
@@ -95,7 +59,10 @@ export function parseFrontmatterFile<S extends z.ZodType<RawData>>(
 
   const result = schema.safeParse(migrated.value);
   if (!result.success) {
-    return { ok: false, issues: zodIssues(result.error, migrated.value, loc) };
+    return {
+      ok: false,
+      issues: zodIssues(result.error, migrated.value, (path) => lineOf(loc, path)),
+    };
   }
   return { ok: true, value: { ...result.data, body } };
 }

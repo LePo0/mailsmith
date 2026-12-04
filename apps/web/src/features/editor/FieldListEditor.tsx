@@ -1,0 +1,134 @@
+import { fieldTypes, type Field } from '@mailsmith/core';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { moveRow, newField, type FieldRow } from './fieldRows';
+
+const TYPE_KEYS = {
+  text: 'editor.types.text',
+  textarea: 'editor.types.textarea',
+  list: 'editor.types.list',
+} as const;
+
+const selectClass =
+  'h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-9 md:text-sm';
+
+export function FieldListEditor({
+  rows,
+  onChange,
+}: {
+  rows: FieldRow[];
+  onChange(rows: FieldRow[]): void;
+}) {
+  const { t } = useTranslation();
+  const update = (index: number, patch: Partial<Field>) =>
+    onChange(
+      rows.map((row, i) => (i === index ? { ...row, field: { ...row.field, ...patch } } : row)),
+    );
+
+  return (
+    <div className="flex flex-col gap-3">
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">{t('editor.noFields')}</p>}
+      <ol className="flex flex-col gap-3">
+        {rows.map(({ key, field }, index) => {
+          const name = field.label || field.id || String(index + 1);
+          return (
+            <li key={key} className="rounded-md border p-3">
+              <fieldset className="grid gap-3 sm:grid-cols-2">
+                <legend className="sr-only">{t('editor.fieldLegend', { name })}</legend>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${key}-id`}>{t('editor.fieldId')}</Label>
+                  <Input
+                    id={`${key}-id`}
+                    value={field.id}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    onChange={(event) => update(index, { id: event.target.value })}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${key}-type`}>{t('editor.fieldType')}</Label>
+                  <select
+                    id={`${key}-type`}
+                    className={selectClass}
+                    value={field.type}
+                    onChange={(event) => update(index, { type: event.target.value })}
+                  >
+                    {Object.keys(fieldTypes).map((type) => {
+                      const key = TYPE_KEYS[type as keyof typeof TYPE_KEYS];
+                      return (
+                        <option key={type} value={type}>
+                          {key ? t(key) : type}
+                        </option>
+                      );
+                    })}
+                    {!(field.type in fieldTypes) && (
+                      <option value={field.type}>{field.type}</option>
+                    )}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor={`${key}-label`}>{t('editor.fieldLabel')}</Label>
+                  <Input
+                    id={`${key}-label`}
+                    value={field.label ?? ''}
+                    placeholder={field.id}
+                    onChange={(event) => update(index, { label: event.target.value })}
+                  />
+                </div>
+                <label className="flex min-h-11 items-center gap-2 self-end text-sm md:min-h-9">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-primary"
+                    checked={field.optional ?? false}
+                    onChange={(event) => update(index, { optional: event.target.checked })}
+                  />
+                  {t('editor.fieldOptional')}
+                </label>
+              </fieldset>
+              <div className="mt-2 flex justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('editor.moveUp', { name })}
+                  disabled={index === 0}
+                  onClick={() => onChange(moveRow(rows, index, -1))}
+                >
+                  <ArrowUp aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('editor.moveDown', { name })}
+                  disabled={index === rows.length - 1}
+                  onClick={() => onChange(moveRow(rows, index, 1))}
+                >
+                  <ArrowDown aria-hidden />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('editor.removeField', { name })}
+                  onClick={() => onChange(rows.filter((_, i) => i !== index))}
+                >
+                  <Trash2 aria-hidden />
+                </Button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <Button
+        variant="outline"
+        className="self-start"
+        onClick={() => onChange([...rows, newField(rows)])}
+      >
+        <Plus aria-hidden />
+        {t('editor.addField')}
+      </Button>
+    </div>
+  );
+}

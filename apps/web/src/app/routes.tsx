@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 import { BrandPage } from '@/features/brand/BrandPage';
-import { EditorPage } from '@/features/editor/EditorPage';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { ThemesPage } from '@/features/themes/ThemesPage';
 import { AppLayout } from './AppLayout';
@@ -19,7 +18,13 @@ export const routes: RouteObject[] = [
           Component: (await import('@/features/compose/ComposePage')).ComposePage,
         }),
       },
-      { path: 'editor/:templateId?', element: <EditorPage /> },
+      {
+        path: 'editor/:templateId?',
+        // Lazy: CodeMirror and the render pipeline load only when editing.
+        lazy: async () => ({
+          Component: (await import('@/features/editor/EditorPage')).EditorPage,
+        }),
+      },
       { path: 'brand', element: <BrandPage /> },
       { path: 'themes', element: <ThemesPage /> },
       { path: '*', element: <NotFoundPage /> },

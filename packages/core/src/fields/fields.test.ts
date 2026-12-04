@@ -55,3 +55,14 @@ describe('list', () => {
     expect(list.block).toBe(true);
   });
 });
+
+describe('checkFieldTypes', () => {
+  it('reports unknown field types', async () => {
+    const { checkFieldTypes } = await import('./registry');
+    expect(
+      checkFieldTypes({
+        fields: [{ type: 'text' }, { type: 'date' }],
+      }),
+    ).toEqual([{ path: 'fields[1].type', message: '"date" is not a known field type' }]);
+  });
+});

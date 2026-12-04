@@ -1,22 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter } from 'react-router';
-import { RouterProvider } from 'react-router/dom';
-import { BUILT_IN_TEMPLATE_IDS, DbProvider, seedDatabase } from '@/db';
-import { createTestDatabase } from '@/test/db';
-import { routes } from './routes';
-
-async function renderApp(path = '/') {
-  const db = createTestDatabase();
-  await seedDatabase(db);
-  const router = createMemoryRouter(routes, { initialEntries: [path] });
-  render(
-    <DbProvider db={db}>
-      <RouterProvider router={router} />
-    </DbProvider>,
-  );
-  return { db, router };
-}
+import { BUILT_IN_TEMPLATE_IDS } from '@/db';
+import { renderApp } from '@/test/renderApp';
 
 describe('App shell', () => {
   it('lists the seeded template from IndexedDB', async () => {
