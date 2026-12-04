@@ -84,10 +84,24 @@ describe('seedDatabase', () => {
       builtIn: true,
       template: { name: 'Weekly client report' },
     });
-    expect(await themesRepo(db).get(BUILT_IN_THEME_IDS.default)).toMatchObject({
-      builtIn: true,
-      theme: { name: 'Default' },
-    });
+    expect((await themesRepo(db).list()).map((r) => [r.id, r.builtIn, r.theme.name])).toEqual([
+      [BUILT_IN_THEME_IDS.headerBanner, true, 'Header banner'],
+      [BUILT_IN_THEME_IDS.minimal, true, 'Minimal'],
+    ]);
+  });
+
+  it('upgrades a seed-1 database: adds the new themes, drops the old built-in "Default"', async () => {
+    const db = createTestDatabase();
+    await themesRepo(db).save(
+      { formatVersion: 1, name: 'Default', tokens: {}, body: '{{{content}}}' },
+      { id: 'builtin:default', builtIn: true },
+    );
+    await db.meta.put({ key: 'seedVersion', value: 1 });
+    expect(await seedDatabase(db)).toBe(true);
+    expect((await themesRepo(db).list()).map((r) => r.id)).toEqual([
+      BUILT_IN_THEME_IDS.headerBanner,
+      BUILT_IN_THEME_IDS.minimal,
+    ]);
   });
 
   it('does not bring back a built-in the user deleted', async () => {

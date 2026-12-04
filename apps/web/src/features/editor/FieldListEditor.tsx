@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { moveRow, newField, type FieldRow } from './fieldRows';
 
 const TYPE_KEYS = {
@@ -11,9 +12,6 @@ const TYPE_KEYS = {
   textarea: 'editor.types.textarea',
   list: 'editor.types.list',
 } as const;
-
-const selectClass =
-  'h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-9 md:text-sm';
 
 export function FieldListEditor({
   rows,
@@ -51,9 +49,8 @@ export function FieldListEditor({
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor={`${key}-type`}>{t('editor.fieldType')}</Label>
-                  <select
+                  <NativeSelect
                     id={`${key}-type`}
-                    className={selectClass}
                     value={field.type}
                     onChange={(event) => update(index, { type: event.target.value })}
                   >
@@ -68,7 +65,7 @@ export function FieldListEditor({
                     {!(field.type in fieldTypes) && (
                       <option value={field.type}>{field.type}</option>
                     )}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor={`${key}-label`}>{t('editor.fieldLabel')}</Label>

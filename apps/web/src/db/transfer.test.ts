@@ -1,16 +1,7 @@
 import { serializeTemplate, type Template } from '@mailsmith/core';
 import { createTestDatabase } from '@/test/db';
-import {
-  backupFile,
-  brandRepo,
-  BUILT_IN_TEMPLATE_IDS,
-  draftsRepo,
-  importTemplateFiles,
-  restoreBackup,
-  seedDatabase,
-  templateFile,
-  templatesRepo,
-} from '.';
+import { brandRepo, BUILT_IN_TEMPLATE_IDS, draftsRepo, seedDatabase, templatesRepo } from '.';
+import { backupFile, importTemplateFiles, restoreBackup, templateFile } from './transfer';
 
 const template: Template = {
   formatVersion: 1,
@@ -62,7 +53,7 @@ describe('backup', () => {
     const target = createTestDatabase();
     const other = await templatesRepo(target).save({ ...template, name: 'Kept' });
     const result = await restoreBackup(target, file);
-    expect(result).toEqual({ ok: true, value: { templates: 2, themes: 1 } });
+    expect(result).toEqual({ ok: true, value: { templates: 2, themes: 2 } });
     expect((await templatesRepo(target).get(id))?.template).toEqual(template);
     expect((await templatesRepo(target).get(BUILT_IN_TEMPLATE_IDS.weeklyReport))?.builtIn).toBe(
       true,

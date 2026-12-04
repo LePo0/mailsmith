@@ -1,18 +1,25 @@
+/**
+ * File import/export and backups. Not exported from `@/db`: it pulls in the theme
+ * checks (Handlebars), so the always-loaded Library imports it on demand.
+ */
 import {
   checkFieldTypes,
   createBackup,
   parseTemplate,
+  parseThemeImport,
   readBackup,
   serializeTemplate,
+  serializeTheme,
   slugify,
   type BackupData,
   type FormatIssue,
   type ParseResult,
   type Template,
+  type Theme,
 } from '@mailsmith/core';
 import { dateStamp } from '@/lib/files';
 import type { MailsmithDb } from './database';
-import { DEFAULT_BRAND_ID, templatesRepo } from './repositories';
+import { DEFAULT_BRAND_ID, templatesRepo, themesRepo } from './repositories';
 
 // ---------------------------------------------------------------------------
 // Single templates (.md)
@@ -37,22 +44,46 @@ export interface ImportReport {
   failed: { fileName: string; issues: FormatIssue[] }[];
 }
 
-/** Imports each valid file as a new template; invalid files are reported, not saved. */
-export async function importTemplateFiles(
-  db: MailsmithDb,
+/** Imports each valid file as a new item; invalid files are reported, not saved. */
+async function importFiles<T extends { name: string }>(
   files: readonly File[],
+  parse: (source: string) => ParseResult<T>,
+  save: (item: T) => Promise<string>,
 ): Promise<ImportReport> {
   const report: ImportReport = { imported: [], failed: [] };
   for (const file of files) {
-    const result = parseTemplateImport(await file.text());
+    const result = parse(await file.text());
     if (!result.ok) {
       report.failed.push({ fileName: file.name, issues: result.issues });
       continue;
     }
-    const id = await templatesRepo(db).save(result.value, { builtIn: false });
+    const id = await save(result.value);
     report.imported.push({ fileName: file.name, id, name: result.value.name });
   }
   return report;
+}
+
+export function importTemplateFiles(db: MailsmithDb, files: readonly File[]) {
+  return importFiles(files, parseTemplateImport, (template) =>
+    templatesRepo(db).save(template, { builtIn: false }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Single themes (.theme.md)
+// ---------------------------------------------------------------------------
+
+export function themeFile(theme: Theme): File {
+  return new File([serializeTheme(theme)], `${slugify(theme.name)}.theme.md`, {
+    type: 'text/markdown',
+  });
+}
+
+/** Imports themes after the security checks (`parseThemeImport`). */
+export function importThemeFiles(db: MailsmithDb, files: readonly File[]) {
+  return importFiles(files, parseThemeImport, (theme) =>
+    themesRepo(db).save(theme, { builtIn: false }),
+  );
 }
 
 // ---------------------------------------------------------------------------

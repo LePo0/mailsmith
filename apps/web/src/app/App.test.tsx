@@ -80,8 +80,9 @@ describe('App shell', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 
-  it('lists the built-in theme', async () => {
+  it('lists the built-in themes', async () => {
     await renderApp('/themes');
-    expect(await screen.findByRole('heading', { name: 'Default' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Minimal' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Header banner' })).toBeInTheDocument();
   });
 });

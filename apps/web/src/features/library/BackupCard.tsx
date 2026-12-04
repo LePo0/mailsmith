@@ -7,7 +7,7 @@ import { IssueList } from '@/components/IssueList';
 import type { ToastMessage } from '@/components/Toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { backupFile, restoreBackup, useDb } from '@/db';
+import { useDb } from '@/db';
 import { saveFile } from '@/lib/files';
 
 /** Export / restore everything (templates, themes, brand, drafts) as one `.zip`. */
@@ -21,12 +21,14 @@ export function BackupCard({
   const [issues, setIssues] = useState<FormatIssue[]>([]);
 
   async function handleExport() {
+    const { backupFile } = await import('@/db/transfer');
     const result = await saveFile(await backupFile(db));
     if (result === 'downloaded') notify(t('backup.exported'));
   }
 
   async function handleRestore([file]: File[]) {
     if (!file || !window.confirm(t('backup.restoreConfirm'))) return;
+    const { restoreBackup } = await import('@/db/transfer');
     const result = await restoreBackup(db, file);
     if (!result.ok) {
       setIssues(result.issues);

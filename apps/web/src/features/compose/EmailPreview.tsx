@@ -10,8 +10,9 @@ export function EmailPreview({ html, title }: { html: string; title: string }) {
   const [height, setHeight] = useState(320);
 
   const measure = useCallback(() => {
-    const body = frame.current?.contentDocument?.body;
-    if (body) setHeight(Math.max(160, Math.ceil(body.scrollHeight) + 2));
+    // The root element's height includes the body margins (body.scrollHeight does not).
+    const root = frame.current?.contentDocument?.documentElement;
+    if (root) setHeight(Math.max(160, Math.ceil(root.getBoundingClientRect().height) + 2));
   }, []);
 
   useEffect(() => {
