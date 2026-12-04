@@ -108,8 +108,16 @@ mailsmith/
   stays out of the main bundle.
 - **Files:** `lib/files.ts` `saveFile()` downloads on desktop and opens the share sheet on touch
   devices (`pointer: coarse` + `navigator.canShare({ files })`); imports use a native file input
-  (`FilePickerButton`). `db/transfer.ts` holds template `.md` import/export and the `.zip` backup:
-  imports are validated (`parseTemplate` + `checkFieldTypes`) and never partially applied.
+  (`FilePickerButton`). `db/transfer.ts` holds template/theme import/export and the `.zip` backup:
+  imports are validated (`parseTemplate` + `checkFieldTypes`, `parseThemeImport`) and never
+  partially applied. It is not exported from `@/db` (it pulls in Handlebars): import it from
+  `@/db/transfer` in lazy pages, or with `await import()` in always-loaded ones (Library).
+- **Themes and brand:** built-in themes are the files in `themes/` (seeded with stable ids);
+  `useThemes(db)` gives the list and the selected theme (a `meta` preference shared by Compose,
+  Editor, Brand and Themes). The brand page autosaves valid values only; an uploaded logo is a
+  data URI (≤ 200 KB, PNG/JPEG/GIF/WebP) and always shows the "Gmail strips it" warning.
+- **Bundle:** every page that renders an email is a lazy route; keep the main chunk free of the
+  render pipeline.
 - **Template editor:** a working copy saved explicitly (unsaved changes block navigation);
   validated with `validateTemplate` + `checkFieldTypes`; preview uses sample values in `partial`
   mode. Editor is a lazy route (CodeMirror). In tests, mock `features/editor/CodeEditor` with a
@@ -197,6 +205,10 @@ Rendering rules (`packages/core/src/render`):
 - `{{field "id"}}` output is inserted after Markdown via slot markers, never parsed as Markdown.
 - Handlebars runs in an isolated instance: `strict` (unknown variables are errors),
   known helpers only (`if`, `unless`, `each`, `with`, `field`), no partials, no prototype access.
+- Imported themes go through `checkTheme` (`parseThemeImport`): no `<script>`, `<iframe>`,
+  forms or other active tags, no `on*=` handlers, no `javascript:` URLs, no CSS expressions or
+  `@import`, exactly one `{{{content}}}`, only declared tokens. Backups apply the same checks.
+- `DEFAULT_THEME` (core fallback) is `themes/minimal.theme.md`; a test keeps them identical.
 - Theme brand tokens are format-checked per type (hex color, `https:`/`data:image/` URL,
   font stack with single quotes only) and fall back to the token default when invalid.
 - `sanitize` needs a DOM: tests that call it use `// @vitest-environment jsdom`.

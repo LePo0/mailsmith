@@ -5,8 +5,10 @@ import { RouterProvider } from 'react-router/dom';
 import { routes } from '@/app/routes';
 import {
   BUILT_IN_TEMPLATE_IDS,
+  BUILT_IN_THEME_IDS,
   DbProvider,
   draftsRepo,
+  preferencesRepo,
   seedDatabase,
   type MailsmithDb,
 } from '@/db';
@@ -128,6 +130,19 @@ describe('ComposePage', () => {
     expect(html).not.toContain('<style');
     expect(text).toBe('Hello ACME & Sons,\n\nDone this week\n\n- Homepage\n- Contact form');
     expect(await screen.findByRole('status')).toHaveTextContent('Email copied.');
+  });
+
+  it('renders and copies with the theme picked next to the preview', async () => {
+    const { user, clipboard, db } = await setup();
+    await fillReport(user);
+    await user.selectOptions(await screen.findByLabelText('Theme'), 'Header banner');
+    await waitFor(() => expect(previewHtml()).toContain('bgcolor="#1f2937"'));
+    expect(await preferencesRepo(db).getThemeId()).toBe(BUILT_IN_THEME_IDS.headerBanner);
+
+    const [copy] = screen.getAllByRole('button', { name: 'Copy' });
+    await user.click(copy!);
+    const item = clipboard.write.mock.calls[0]![0][0] as FakeClipboardItem;
+    expect(await item.items['text/html']!.text()).toContain('bgcolor="#1f2937"');
   });
 
   it('copies the subject', async () => {

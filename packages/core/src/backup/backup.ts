@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { formatIssue, type FormatIssue, type ParseResult } from '../format/issues';
 import { BrandSchema, type Brand, type Template, type Theme } from '../format/schemas';
 import { parseTemplate, serializeTemplate } from '../format/template';
-import { parseTheme, serializeTheme } from '../format/theme';
+import { serializeTheme } from '../format/theme';
+import { parseThemeImport } from '../render/check-theme';
 import type { Values } from '../render/values';
 import { slugify } from './slug';
 
@@ -127,7 +128,8 @@ export function readBackup(bytes: Uint8Array): ParseResult<BackupData> {
     return template ? [{ id, builtIn, template }] : [];
   });
   const themes = manifest.data.themes.flatMap(({ id, builtIn, file }) => {
-    const theme = readFile(file, parseTheme);
+    // Themes are untrusted HTML: same security checks as a single theme import.
+    const theme = readFile(file, parseThemeImport);
     return theme ? [{ id, builtIn, theme }] : [];
   });
 

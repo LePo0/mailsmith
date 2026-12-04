@@ -1,5 +1,4 @@
 import {
-  DEFAULT_THEME,
   formatIssue,
   render,
   validateValues,
@@ -13,10 +12,11 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
+import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
-import { brandRepo, BUILT_IN_THEME_IDS, templatesRepo, themesRepo, useDb } from '@/db';
+import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
 import { ComposeForm } from './ComposeForm';
 import { EmailPreview } from './EmailPreview';
 import { fieldInputId } from './fields';
@@ -60,11 +60,8 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const { t } = useTranslation();
   const db = useDb();
   const { values, setValue, reset } = useDraftValues(db, templateId);
-  // Theme picker comes with Step 6: use the built-in default theme for now.
-  const theme = useLiveQuery(
-    async () => (await themesRepo(db).get(BUILT_IN_THEME_IDS.default))?.theme,
-    [db],
-  );
+  const themeSelection = useThemes(db);
+  const { theme } = themeSelection;
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const [showErrors, setShowErrors] = useState(false);
   const { toast, notify, clear: clearToast } = useToast();
@@ -73,7 +70,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const preview = useMemo(
     () =>
       deferredValues && brand
-        ? render(template, deferredValues, theme ?? DEFAULT_THEME, brand, { partial: true })
+        ? render(template, deferredValues, theme, brand, { partial: true })
         : undefined,
     [template, deferredValues, theme, brand],
   );
@@ -89,7 +86,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
 
   /** Full render with required checks; on failure, shows field errors. */
   const finalEmail = (current: Values): RenderedEmail | null => {
-    const result = render(template, current, theme ?? DEFAULT_THEME, brand);
+    const result = render(template, current, theme, brand);
     if (result.ok) return result.value;
     setShowErrors(true);
     notify(t('compose.fixErrors'), 'error');
@@ -166,9 +163,12 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
           aria-labelledby="compose-preview-title"
           className="flex flex-col gap-4 md:sticky md:top-6"
         >
-          <h2 id="compose-preview-title" className="text-lg font-semibold">
-            {t('compose.preview')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="compose-preview-title" className="text-lg font-semibold">
+              {t('compose.preview')}
+            </h2>
+            <ThemeSelect selection={themeSelection} />
+          </div>
 
           {/* Desktop toolbar; on mobile the main actions live in the bottom bar. */}
           <div className="hidden flex-wrap gap-2 md:flex">

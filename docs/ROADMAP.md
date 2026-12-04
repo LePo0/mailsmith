@@ -72,10 +72,10 @@ documented in `docs/mobile-paste-results.md`.
 
 ## Step 6 — Brand + themes
 
-- [ ] Brand page: color pickers, logo (URL or upload, with warning), font (web-safe list), signature
-- [ ] 2 built-in themes (e.g. "Header banner", "Minimal")
-- [ ] Theme picker in Compose, preview updates live
-- [ ] Theme import/export with security checks (no scripts, `{{{ }}}` only for `content`)
+- [x] Brand page: color pickers, logo (URL or upload, with warning), font (web-safe list), signature
+- [x] 2 built-in themes (e.g. "Header banner", "Minimal")
+- [x] Theme picker in Compose, preview updates live
+- [x] Theme import/export with security checks (no scripts, `{{{ }}}` only for `content`)
 
 **Done when:** the same template renders with your company colors and logo in both themes.
 

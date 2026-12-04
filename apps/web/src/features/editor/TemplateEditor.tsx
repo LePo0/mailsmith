@@ -1,6 +1,5 @@
 import {
   checkFieldTypes,
-  DEFAULT_THEME,
   render,
   validateTemplate,
   type FormatIssue,
@@ -13,18 +12,13 @@ import { useTranslation } from 'react-i18next';
 import { useBlocker, useNavigate } from 'react-router';
 import { IssueList } from '@/components/IssueList';
 import { PageHeader } from '@/components/PageHeader';
+import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  brandRepo,
-  BUILT_IN_THEME_IDS,
-  templateFile,
-  templatesRepo,
-  themesRepo,
-  useDb,
-} from '@/db';
+import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
+import { templateFile } from '@/db/transfer';
 import { EmailPreview } from '@/features/compose/EmailPreview';
 import { useToast } from '@/hooks/useToast';
 import { saveFile } from '@/lib/files';
@@ -111,16 +105,14 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const theme = useLiveQuery(
-    async () => (await themesRepo(db).get(BUILT_IN_THEME_IDS.default))?.theme,
-    [db],
-  );
+  const themeSelection = useThemes(db);
+  const { theme } = themeSelection;
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const deferredDraft = useDeferredValue(draft);
   const preview = useMemo(
     () =>
       brand
-        ? render(deferredDraft, sampleValues(deferredDraft), theme ?? DEFAULT_THEME, brand, {
+        ? render(deferredDraft, sampleValues(deferredDraft), theme, brand, {
             partial: true,
           })
         : undefined,
@@ -252,9 +244,12 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
           aria-labelledby="editor-preview"
           className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6"
         >
-          <h2 id="editor-preview" className="text-lg font-semibold">
-            {t('compose.preview')}
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="editor-preview" className="text-lg font-semibold">
+              {t('compose.preview')}
+            </h2>
+            <ThemeSelect selection={themeSelection} />
+          </div>
           <p className="text-sm text-muted-foreground">{t('editor.previewHint')}</p>
           {preview?.ok ? (
             <>

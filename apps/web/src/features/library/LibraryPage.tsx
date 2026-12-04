@@ -1,3 +1,4 @@
+import type { Template } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Download, FileUp, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -10,11 +11,17 @@ import { Toast } from '@/components/Toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { importTemplateFiles, templateFile, templatesRepo, useDb, type ImportReport } from '@/db';
+import { templatesRepo, useDb } from '@/db';
+import type { ImportReport } from '@/db/transfer';
 import { createTemplate } from '@/features/editor/newTemplate';
 import { useToast } from '@/hooks/useToast';
 import { saveFile } from '@/lib/files';
 import { BackupCard } from './BackupCard';
+
+async function exportTemplate(template: Template) {
+  const { templateFile } = await import('@/db/transfer');
+  await saveFile(templateFile(template));
+}
 
 export function LibraryPage() {
   const { t } = useTranslation();
@@ -33,6 +40,8 @@ export function LibraryPage() {
   }
 
   async function handleImport(files: File[]) {
+    // Loaded on demand: keeps the format/security checks out of the main bundle.
+    const { importTemplateFiles } = await import('@/db/transfer');
     const report = await importTemplateFiles(db, files);
     setFailed(report.failed);
     if (report.imported.length > 0) {
@@ -98,7 +107,7 @@ export function LibraryPage() {
                       size="icon"
                       aria-label={t('library.exportOne', { name: template.name })}
                       title={t('library.export')}
-                      onClick={() => void saveFile(templateFile(template))}
+                      onClick={() => void exportTemplate(template)}
                     >
                       <Download aria-hidden />
                     </Button>

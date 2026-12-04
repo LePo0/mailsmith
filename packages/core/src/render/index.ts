@@ -10,6 +10,7 @@ export {
 } from './fill';
 export { markdownToHtml, toPlainText } from './markdown';
 export { applyTheme, checkThemeLayout, resolveBrandTokens } from './apply-theme';
+export { checkTheme, parseThemeImport } from './check-theme';
 export { DEFAULT_THEME, DEFAULT_THEME_SOURCE } from './default-theme';
 export { inlineCss } from './css';
 export { sanitize } from './sanitize';

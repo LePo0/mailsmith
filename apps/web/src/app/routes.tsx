@@ -1,7 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { BrandPage } from '@/features/brand/BrandPage';
 import { LibraryPage } from '@/features/library/LibraryPage';
-import { ThemesPage } from '@/features/themes/ThemesPage';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -9,6 +7,8 @@ import { NotFoundPage } from './NotFoundPage';
 export const routes: RouteObject[] = [
   {
     element: <AppLayout />,
+    // Shown while a lazy page loads on first navigation (e.g. opening #/brand directly).
+    hydrateFallbackElement: <span className="sr-only" aria-busy="true" />,
     children: [
       { index: true, element: <LibraryPage /> },
       {
@@ -25,8 +25,18 @@ export const routes: RouteObject[] = [
           Component: (await import('@/features/editor/EditorPage')).EditorPage,
         }),
       },
-      { path: 'brand', element: <BrandPage /> },
-      { path: 'themes', element: <ThemesPage /> },
+      {
+        path: 'brand',
+        lazy: async () => ({
+          Component: (await import('@/features/brand/BrandPage')).BrandPage,
+        }),
+      },
+      {
+        path: 'themes',
+        lazy: async () => ({
+          Component: (await import('@/features/themes/ThemesPage')).ThemesPage,
+        }),
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
