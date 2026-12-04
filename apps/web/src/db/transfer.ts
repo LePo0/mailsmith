@@ -19,7 +19,7 @@ import {
 } from '@mailsmith/core';
 import { dateStamp } from '@/lib/files';
 import type { MailsmithDb } from './database';
-import { DEFAULT_BRAND_ID, templatesRepo, themesRepo } from './repositories';
+import { brandsRepo, templatesRepo, themesRepo } from './repositories';
 
 // ---------------------------------------------------------------------------
 // Single templates (.md)
@@ -91,16 +91,16 @@ export function importThemeFiles(db: MailsmithDb, files: readonly File[]) {
 // ---------------------------------------------------------------------------
 
 export async function collectBackup(db: MailsmithDb): Promise<BackupData> {
-  const [templates, themes, brand, drafts] = await Promise.all([
+  const [templates, themes, brands, drafts] = await Promise.all([
     db.templates.toArray(),
     db.themes.toArray(),
-    db.brand.get(DEFAULT_BRAND_ID),
+    brandsRepo(db).list(),
     db.drafts.toArray(),
   ]);
   return {
     templates: templates.map(({ id, builtIn, template }) => ({ id, builtIn, template })),
     themes: themes.map(({ id, builtIn, theme }) => ({ id, builtIn, theme })),
-    brand: brand?.brand ?? {},
+    brands: brands.map(({ id, name, brand }) => ({ id, name: name ?? '', brand })),
     drafts: Object.fromEntries(drafts.map(({ templateId, values }) => [templateId, values])),
   };
 }
@@ -122,12 +122,21 @@ export async function restoreBackup(
 ): Promise<ParseResult<{ templates: number; themes: number }>> {
   const backup = readBackup(new Uint8Array(await file.arrayBuffer()));
   if (!backup.ok) return backup;
-  const { templates, themes, brand, drafts } = backup.value;
+  const { templates, themes, brands, drafts } = backup.value;
   const now = Date.now();
   await db.transaction('rw', [db.templates, db.themes, db.brand, db.drafts], async () => {
     await db.templates.bulkPut(templates.map((t) => ({ ...t, createdAt: now, updatedAt: now })));
     await db.themes.bulkPut(themes.map((t) => ({ ...t, createdAt: now, updatedAt: now })));
-    await db.brand.put({ id: DEFAULT_BRAND_ID, brand, updatedAt: now });
+    await db.brand.bulkPut(
+      brands.map(({ id, name, brand }, index) => ({
+        id,
+        name,
+        brand,
+        // Keep the backup order (brands are listed oldest first).
+        createdAt: now + index,
+        updatedAt: now,
+      })),
+    );
     await db.drafts.bulkPut(
       Object.entries(drafts).map(([templateId, values]) => ({
         templateId,

@@ -8,14 +8,29 @@ import { parseThemeImport } from '../render/check-theme';
 import type { Values } from '../render/values';
 import { slugify } from './slug';
 
-export const BACKUP_VERSION = 1;
+/** 2: several brands (`brands.json`); 1: one brand (`brand.json`), still readable. */
+export const BACKUP_VERSION = 2;
 const MAX_ENTRY_BYTES = 5 * 1024 * 1024;
+
+export interface BrandEntry {
+  id: string;
+  name: string;
+  brand: Brand;
+}
+
+/** Id given to the single brand of a version-1 backup (the app's first brand id). */
+export const LEGACY_BRAND_ID = 'default';
+
+const BrandsSchema = z.array(
+  z.strictObject({ id: z.string().min(1), name: z.string(), brand: BrandSchema }),
+);
 
 /** Everything a user owns, as plain data. */
 export interface BackupData {
   templates: { id: string; builtIn: boolean; template: Template }[];
   themes: { id: string; builtIn: boolean; theme: Theme }[];
-  brand: Brand;
+  /** `name` may be empty (a brand from before names existed). */
+  brands: BrandEntry[];
   drafts: Record<string, Values>;
 }
 
@@ -41,7 +56,7 @@ const fileName = (index: number, name: string, extension: string) =>
 
 /**
  * Builds a `.zip` backup: templates and themes as their shareable `.md` files,
- * plus `brand.json`, `drafts.json` and a `manifest.json` that keeps ids.
+ * plus `brands.json`, `drafts.json` and a `manifest.json` that keeps ids.
  */
 export function createBackup(data: BackupData, exportedAt: Date = new Date()): Uint8Array {
   const files: Record<string, Uint8Array> = {};
@@ -61,7 +76,7 @@ export function createBackup(data: BackupData, exportedAt: Date = new Date()): U
     }),
   };
   files['manifest.json'] = strToU8(JSON.stringify(manifest, null, 2));
-  files['brand.json'] = strToU8(JSON.stringify(data.brand, null, 2));
+  files['brands.json'] = strToU8(JSON.stringify(data.brands, null, 2));
   files['drafts.json'] = strToU8(JSON.stringify(data.drafts, null, 2));
   return zipSync(files, { level: 6 });
 }
@@ -133,13 +148,23 @@ export function readBackup(bytes: Uint8Array): ParseResult<BackupData> {
     return theme ? [{ id, builtIn, theme }] : [];
   });
 
-  let brand: Brand = {};
-  const brandJson = readJson('brand.json');
-  if (!brandJson.ok) issues.push(brandJson.issue);
-  else {
-    const parsed = BrandSchema.safeParse(brandJson.value);
-    if (parsed.success) brand = parsed.data;
-    else issues.push(issue('brand.json', 'contains invalid brand settings'));
+  let brands: BrandEntry[] = [];
+  if (manifest.data.backupVersion === 1) {
+    const brandJson = readJson('brand.json');
+    if (!brandJson.ok) issues.push(brandJson.issue);
+    else {
+      const parsed = BrandSchema.safeParse(brandJson.value);
+      if (parsed.success) brands = [{ id: LEGACY_BRAND_ID, name: '', brand: parsed.data }];
+      else issues.push(issue('brand.json', 'contains invalid brand settings'));
+    }
+  } else {
+    const brandsJson = readJson('brands.json');
+    if (!brandsJson.ok) issues.push(brandsJson.issue);
+    else {
+      const parsed = BrandsSchema.safeParse(brandsJson.value);
+      if (parsed.success) brands = parsed.data;
+      else issues.push(issue('brands.json', 'contains invalid brand settings'));
+    }
   }
 
   let drafts: Record<string, Values> = {};
@@ -152,5 +177,5 @@ export function readBackup(bytes: Uint8Array): ParseResult<BackupData> {
   }
 
   if (issues.length > 0) return { ok: false, issues };
-  return { ok: true, value: { templates, themes, brand, drafts } };
+  return { ok: true, value: { templates, themes, brands, drafts } };
 }

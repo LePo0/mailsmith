@@ -7,20 +7,20 @@ import {
   DEFAULT_LOCALE,
   DEFAULT_THEME,
 } from '@mailsmith/core';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Copy, Download, Save, Trash2 } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useBlocker, useNavigate } from 'react-router';
 import { IssueList } from '@/components/IssueList';
 import { PageHeader } from '@/components/PageHeader';
+import { BrandSelect } from '@/components/BrandSelect';
 import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
-import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
+import { templatesRepo, useBrands, useDb, useThemes } from '@/db';
 import { templateFile } from '@/db/transfer';
 import { EmailPreview } from '@/features/compose/EmailPreview';
 import { ariaShortcut, SHORTCUTS, shortcutLabel, useShortcut } from '@/hooks/useShortcut';
@@ -116,7 +116,8 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
 
   const themeSelection = useThemes(db, DEFAULT_THEME);
   const { theme } = themeSelection;
-  const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
+  const brandSelection = useBrands(db);
+  const { brand } = brandSelection;
   const deferredDraft = useDeferredValue(draft);
   const preview = useMemo(
     () =>
@@ -268,7 +269,10 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
             <h2 id="editor-preview" className="text-lg font-semibold">
               {t('compose.preview')}
             </h2>
-            <ThemeSelect selection={themeSelection} />
+            <div className="flex flex-wrap items-center gap-2">
+              <BrandSelect selection={brandSelection} />
+              <ThemeSelect selection={themeSelection} />
+            </div>
           </div>
           <p className="text-sm text-muted-foreground">{t('editor.previewHint')}</p>
           {preview?.ok ? (

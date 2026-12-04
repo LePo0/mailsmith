@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import { routes } from '@/app/routes';
 import {
   BUILT_IN_TEMPLATE_IDS,
+  brandsRepo,
   BUILT_IN_THEME_IDS,
   DbProvider,
   draftsRepo,
@@ -248,5 +249,23 @@ describe('ComposePage with date, number and select fields', () => {
     expect(await screen.findByLabelText('Due date')).toHaveValue('');
     expect(screen.getByLabelText('Amount')).toHaveValue(null);
     expect(screen.getByLabelText('Tone')).toHaveValue('');
+  });
+});
+
+describe('ComposePage brand picker', () => {
+  it('is hidden with one brand and switches the preview between brands', async () => {
+    const db = createTestDatabase();
+    await brandsRepo(db).create('ACME', { primary: '#aa0000', signature: 'Jane, ACME' });
+    await setup({ db });
+    await screen.findByLabelText('Client name');
+    expect(screen.queryByLabelText('Brand')).toBeNull();
+
+    await brandsRepo(db).create('Globex', { primary: '#00bb00', signature: 'Jane, Globex' });
+    const picker = await screen.findByLabelText('Brand');
+    await waitFor(() => expect(previewHtml()).toContain('Jane, ACME'));
+    await userEvent.selectOptions(picker, 'Globex');
+    await waitFor(() => expect(previewHtml()).toContain('Jane, Globex'));
+    expect(previewHtml()).toContain('#00bb00');
+    expect(await preferencesRepo(db).getBrandId()).not.toBe('default');
   });
 });

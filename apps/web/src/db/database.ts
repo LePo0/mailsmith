@@ -18,10 +18,13 @@ export interface ThemeRecord {
   updatedAt: number;
 }
 
-/** One row today (`id: 'default'`); several brands later. */
+/** One brand (colors, logo, font, signature) per client or company. */
 export interface BrandRecord {
   id: string;
+  /** Empty or missing for the first brand of older versions: shown as "My brand". */
+  name?: string;
   brand: Brand;
+  createdAt?: number;
   updatedAt: number;
 }
 

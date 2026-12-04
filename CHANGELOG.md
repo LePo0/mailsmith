@@ -8,11 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Several brands, one per client or company: create, rename, duplicate and delete them on the
+  Brand page, and switch brand in Compose and the template editor. Your existing brand becomes
+  "My brand".
+- Backups include every brand (backup version 2); older backups still restore.
 - Field types `date` (date picker, long local date), `number` (numeric keyboard, local
   separators) and `select` (one choice among the template's `options`).
 - Optional template `locale` (e.g. `fr-FR`) used to format dates and numbers; picker in the
   template editor.
-
 - "Weekly client report": optional "Planned next week" list.
 
 ### Changed

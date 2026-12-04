@@ -1,6 +1,6 @@
 import { DEFAULT_THEME } from '@mailsmith/core';
 import type { Brand } from '@mailsmith/core';
-import { ImageUp, RotateCcw, TriangleAlert, X } from 'lucide-react';
+import { Copy, ImageUp, Plus, RotateCcw, Trash2, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePickerButton } from '@/components/FilePickerButton';
@@ -11,7 +11,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
-import { brandRepo, useDb, useThemes, type MailsmithDb } from '@/db';
+import {
+  brandsRepo,
+  useBrands,
+  useDb,
+  useThemes,
+  type BrandRecord,
+  type BrandSelection,
+  type MailsmithDb,
+} from '@/db';
+import { useBrandName } from '@/hooks/useBrandName';
 import { ThemePreview } from '@/features/themes/ThemePreview';
 import {
   fromForm,
@@ -33,20 +42,23 @@ interface FormState {
   dirty: boolean;
 }
 
-/** Loads the brand once, then autosaves valid changes (debounced). */
-function useBrandForm(db: MailsmithDb) {
+/** Loads one brand, then autosaves valid changes (debounced). */
+function useBrandForm(db: MailsmithDb, id: string) {
   const [state, setState] = useState<FormState>();
   const pending = useRef<Brand | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    void brandRepo(db)
-      .get()
-      .then((brand) => !cancelled && setState({ form: toForm(brand), valid: brand, dirty: false }));
+    void brandsRepo(db)
+      .get(id)
+      .then((record) => {
+        const brand = record?.brand ?? {};
+        if (!cancelled) setState({ form: toForm(brand), valid: brand, dirty: false });
+      });
     return () => {
       cancelled = true;
     };
-  }, [db]);
+  }, [db, id]);
 
   const parsed = useMemo(() => (state ? fromForm(state.form) : undefined), [state]);
 
@@ -55,17 +67,17 @@ function useBrandForm(db: MailsmithDb) {
     pending.current = parsed.brand;
     const handle = setTimeout(() => {
       pending.current = null;
-      void brandRepo(db).save(parsed.brand);
+      void brandsRepo(db).save(id, parsed.brand);
     }, BRAND_AUTOSAVE_DELAY_MS);
     return () => clearTimeout(handle);
-  }, [db, state?.dirty, parsed]);
+  }, [db, id, state?.dirty, parsed]);
 
   // Flush a pending save when leaving the page.
   useEffect(
     () => () => {
-      if (pending.current) void brandRepo(db).save(pending.current);
+      if (pending.current) void brandsRepo(db).save(id, pending.current);
     },
-    [db],
+    [db, id],
   );
 
   const set = (key: BrandKey, value: string) =>
@@ -81,8 +93,108 @@ function useBrandForm(db: MailsmithDb) {
 export function BrandPage() {
   const { t } = useTranslation();
   const db = useDb();
+  const selection = useBrands(db);
+  const { brands, selectedId } = selection;
+  const empty = brands?.length === 0;
+
+  // Fresh install: the first brand is created on first visit.
+  useEffect(() => {
+    if (empty) void brandsRepo(db).create('');
+  }, [db, empty]);
+
+  const record = brands?.find((r) => r.id === selectedId);
+  return (
+    <>
+      <PageHeader title={t('brand.title')} description={t('brand.description')} />
+      {record && brands ? (
+        <div className="flex flex-col gap-8">
+          <BrandManager selection={selection} record={record} />
+          <BrandEditor key={record.id} record={record} />
+        </div>
+      ) : (
+        <p className="text-muted-foreground">{t('common.loading')}</p>
+      )}
+    </>
+  );
+}
+
+/** Brand picker, plus new / duplicate / delete. */
+function BrandManager({ selection, record }: { selection: BrandSelection; record: BrandRecord }) {
+  const { t } = useTranslation();
+  const db = useDb();
+  const brandName = useBrandName();
+  const brands = selection.brands ?? [];
+  const name = brandName(record);
+
+  async function add(newName: string, brand = {}) {
+    const id = await brandsRepo(db).create(newName, brand);
+    await selection.select(id);
+  }
+
+  async function remove() {
+    if (!window.confirm(t('brand.deleteConfirm', { name }))) return;
+    await brandsRepo(db).remove(record.id);
+    const next = brands.find((r) => r.id !== record.id);
+    if (next) await selection.select(next.id);
+  }
+
+  return (
+    <section aria-labelledby="brand-list" className="flex flex-col gap-3">
+      <h2 id="brand-list" className="sr-only">
+        {t('brand.brands')}
+      </h2>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex min-w-48 flex-1 flex-col gap-1.5 sm:flex-none">
+          <Label htmlFor="brand-picker">{t('brand.picker')}</Label>
+          <NativeSelect
+            id="brand-picker"
+            value={record.id}
+            onChange={(event) => void selection.select(event.target.value)}
+            className="sm:w-64"
+          >
+            {brands.map((r) => (
+              <option key={r.id} value={r.id}>
+                {brandName(r)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <Button
+          variant="outline"
+          onClick={() => void add(t('brand.newName', { count: brands.length + 1 }))}
+        >
+          <Plus aria-hidden />
+          {t('brand.new')}
+        </Button>
+        <Button
+          variant="outline"
+          aria-label={t('brand.duplicateOne', { name })}
+          onClick={() => void add(t('editor.copyName', { name }), record.brand)}
+        >
+          <Copy aria-hidden />
+          {t('brand.duplicate')}
+        </Button>
+        <Button
+          variant="outline"
+          aria-label={t('brand.deleteOne', { name })}
+          disabled={brands.length < 2}
+          onClick={() => void remove()}
+        >
+          <Trash2 aria-hidden />
+          {t('brand.delete')}
+        </Button>
+      </div>
+      <p className="text-sm text-muted-foreground">{t('brand.brandsHint')}</p>
+    </section>
+  );
+}
+
+function BrandEditor({ record }: { record: BrandRecord }) {
+  const { t } = useTranslation();
+  const db = useDb();
   const themeSelection = useThemes(db, DEFAULT_THEME);
-  const { form, valid, parsed, set } = useBrandForm(db);
+  const { form, valid, parsed, set } = useBrandForm(db, record.id);
+  const [name, setName] = useState(record.name ?? '');
 
   if (!form || !parsed) return <p className="text-muted-foreground">{t('common.loading')}</p>;
   const invalid = new Set(parsed.ok ? [] : parsed.invalid);
@@ -91,13 +203,24 @@ export function BrandPage() {
 
   return (
     <>
-      <PageHeader title={t('brand.title')} description={t('brand.description')} />
       <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
         <form
           noValidate
           onSubmit={(event) => event.preventDefault()}
           className="flex min-w-0 flex-col gap-6"
         >
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="brand-name">{t('brand.name')}</Label>
+            <Input
+              id="brand-name"
+              value={name}
+              placeholder={t('brand.defaultName')}
+              onChange={(event) => {
+                setName(event.target.value);
+                void brandsRepo(db).rename(record.id, event.target.value);
+              }}
+            />
+          </div>
           <ColorField
             label={t('brand.primary')}
             value={form.primary}

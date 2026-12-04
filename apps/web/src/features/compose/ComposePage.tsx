@@ -13,12 +13,13 @@ import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
+import { BrandSelect } from '@/components/BrandSelect';
 import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
 import { ariaShortcut, SHORTCUTS, shortcutLabel, useShortcut } from '@/hooks/useShortcut';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
-import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
+import { templatesRepo, useBrands, useDb, useThemes } from '@/db';
 import { ComposeForm } from './ComposeForm';
 import { EmailPreview } from './EmailPreview';
 import { fieldInputId } from './fields';
@@ -64,7 +65,8 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const { values, setValue, reset } = useDraftValues(db, templateId);
   const themeSelection = useThemes(db, DEFAULT_THEME);
   const { theme } = themeSelection;
-  const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
+  const brandSelection = useBrands(db);
+  const { brand } = brandSelection;
   const [showErrors, setShowErrors] = useState(false);
   const { toast, notify, clear: clearToast } = useToast();
 
@@ -175,7 +177,10 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
             <h2 id="compose-preview-title" className="text-lg font-semibold">
               {t('compose.preview')}
             </h2>
-            <ThemeSelect selection={themeSelection} />
+            <div className="flex flex-wrap items-center gap-2">
+              <BrandSelect selection={brandSelection} />
+              <ThemeSelect selection={themeSelection} />
+            </div>
           </div>
 
           {/* Desktop toolbar; on mobile the main actions live in the bottom bar. */}
