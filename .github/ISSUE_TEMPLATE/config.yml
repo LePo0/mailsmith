@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Submit a template or a theme
+    url: https://github.com/LePo0/mailsmith/blob/main/docs/submit-a-template.md
+    about: Templates and themes are added with a pull request; this guide explains how.

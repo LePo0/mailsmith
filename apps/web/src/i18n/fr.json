@@ -29,6 +29,7 @@
     "fieldCount_one": "{{count}} champ",
     "fieldCount_other": "{{count}} champs",
     "use": "Utiliser",
+    "useOne": "Utiliser {{name}}",
     "new": "Nouveau modèle",
     "import": "Importer un .md",
     "importFiles": "Fichiers de modèles à importer",

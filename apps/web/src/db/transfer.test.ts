@@ -54,7 +54,7 @@ describe('backup', () => {
     const target = createTestDatabase();
     const other = await templatesRepo(target).save({ ...template, name: 'Kept' });
     const result = await restoreBackup(target, file);
-    expect(result).toEqual({ ok: true, value: { templates: 2, themes: 2 } });
+    expect(result).toEqual({ ok: true, value: { templates: 3, themes: 2 } });
     expect((await templatesRepo(target).get(id))?.template).toEqual(template);
     expect((await templatesRepo(target).get(BUILT_IN_TEMPLATE_IDS.weeklyReport))?.builtIn).toBe(
       true,

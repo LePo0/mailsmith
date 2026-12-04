@@ -1,6 +1,6 @@
 {
   "name": "mailsmith",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Local-first PWA to generate branded emails from reusable, shareable templates",
   "license": "MIT",
@@ -15,7 +15,8 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "validate": "pnpm -F core exec vitest run src/community"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

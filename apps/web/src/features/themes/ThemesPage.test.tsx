@@ -25,7 +25,9 @@ describe('Themes page', () => {
     const { db } = await renderApp('/themes');
     expect(await screen.findByRole('heading', { name: 'Preview: Minimal' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Use Header banner' }));
-    expect(await screen.findByRole('heading', { name: 'Preview: Header banner' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Preview: Header banner' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Use Header banner' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Use Minimal' })).toBeInTheDocument();
     expect(await preferencesRepo(db).getThemeId()).toBe(BUILT_IN_THEME_IDS.headerBanner);

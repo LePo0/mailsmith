@@ -135,11 +135,12 @@ describe('Template editor', () => {
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report (copy)' }),
     ).toBeInTheDocument();
-    expect(await templatesRepo(db).list()).toHaveLength(2);
+    expect(await templatesRepo(db).list()).toHaveLength(3);
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
     expect((await templatesRepo(db).list()).map((r) => r.template.name)).toEqual([
+      'Meeting follow-up',
       'Weekly client report',
     ]);
   });
@@ -189,10 +190,10 @@ describe('Library', () => {
     const backup = vi.mocked(saveFile).mock.calls[0]![0];
     expect(backup.name).toMatch(/^mailsmith-backup-\d{4}-\d{2}-\d{2}\.zip$/);
 
-    await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.weeklyReport);
+    await db.templates.clear();
     expect(await screen.findByText('No templates yet.')).toBeInTheDocument();
     await user.upload(screen.getByLabelText('Backup file to restore'), backup);
-    expect(await screen.findByText('Backup restored (1 template).')).toBeInTheDocument();
+    expect(await screen.findByText('Backup restored (2 templates).')).toBeInTheDocument();
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report' }),
     ).toBeInTheDocument();

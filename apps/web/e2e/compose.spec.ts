@@ -6,7 +6,7 @@ test.beforeEach(async ({ context }) => {
 
 test('compose → copy puts rich HTML and plain text on the clipboard', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('link', { name: 'Use' }).click();
+  await page.getByRole('link', { name: 'Use Weekly client report' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Weekly client report' })).toBeVisible();
 
   await page.getByLabel('Client name').fill('ACME & Sons');

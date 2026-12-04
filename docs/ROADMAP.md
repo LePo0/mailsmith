@@ -92,10 +92,10 @@ documented in `docs/mobile-paste-results.md`.
 
 ## Step 8 — Open-source release v0.1.0
 
-- [ ] README with screenshots + GIF, demo deployed on GitHub Pages
-- [ ] `CONTRIBUTING.md` + `docs/template-format.md` + `docs/theme-format.md`
-- [ ] Issue/PR templates, "Submit a template" guide (PR into `templates/`)
-- [ ] CI check that validates every file in `templates/` and `themes/`
+- [ ] README with screenshots + GIF, demo deployed on GitHub Pages (README done; deploy workflow ready, Pages to enable)
+- [x] `CONTRIBUTING.md` + `docs/template-format.md` + `docs/theme-format.md`
+- [x] Issue/PR templates, "Submit a template" guide (PR into `templates/`)
+- [x] CI check that validates every file in `templates/` and `themes/`
 - [ ] Tag `v0.1.0`
 
 ## Later

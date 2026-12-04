@@ -9,8 +9,9 @@ describe('App shell', () => {
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report' }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Meeting follow-up' })).toBeInTheDocument();
     expect(screen.getByText('5 fields')).toBeInTheDocument();
-    expect(screen.getByText('Built-in')).toBeInTheDocument();
+    expect(screen.getAllByText('Built-in')).toHaveLength(2);
   });
 
   it('switches between English and French', async () => {
@@ -58,7 +59,10 @@ describe('App shell', () => {
   it('opens a template in Compose from the library', async () => {
     const user = userEvent.setup();
     const { router } = await renderApp('/');
-    await user.click(await screen.findByRole('link', { name: 'Use' }));
+    const card = (await screen.findByRole('heading', { name: 'Weekly client report' })).closest(
+      'li',
+    )!;
+    await user.click(within(card).getByRole('link', { name: 'Use Weekly client report' }));
     // Compose is lazy-loaded: navigation completes once its module is loaded.
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(

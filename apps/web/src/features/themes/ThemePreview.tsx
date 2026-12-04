@@ -33,8 +33,7 @@ export function ThemePreview({ theme, brand }: { theme: Theme; brand: Brand }) {
   }, [db]);
   const deferredBrand = useDeferredValue(brand);
   const preview = useMemo(
-    () =>
-      sample && render(sample.template, sample.values, theme, deferredBrand, { partial: true }),
+    () => sample && render(sample.template, sample.values, theme, deferredBrand, { partial: true }),
     [sample, theme, deferredBrand],
   );
 
