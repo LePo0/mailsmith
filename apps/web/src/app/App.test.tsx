@@ -85,4 +85,39 @@ describe('App shell', () => {
     expect(await screen.findByRole('heading', { name: 'Minimal' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Header banner' })).toBeInTheDocument();
   });
+
+  it('shows an empty state with an action when there are no templates', async () => {
+    await renderApp('/', { setup: (db) => db.templates.clear() });
+    expect(await screen.findByRole('heading', { name: 'No templates yet.' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'New template' })).toHaveLength(2);
+  });
+
+  it('keeps the navigation when a page fails, with a way to recover', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await renderApp('/', {
+      setup: async (db) => {
+        // A failing read makes the library page throw.
+        vi.spyOn(db.templates, 'toArray').mockRejectedValue(new Error('IndexedDB is unavailable'));
+      },
+    });
+    expect(
+      await screen.findByRole('heading', { name: 'Something went wrong' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('IndexedDB is unavailable')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reload the app' })).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation', { name: 'Main navigation' })).toHaveLength(2);
+  });
+
+  it('moves focus to the page heading after navigation, and has a skip link', async () => {
+    const user = userEvent.setup();
+    await renderApp('/');
+    await screen.findByRole('heading', { name: 'Templates' });
+    const [nav] = screen.getAllByRole('navigation', { name: 'Main navigation' });
+    await user.click(within(nav!).getByRole('link', { name: 'Themes' }));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Themes' })).toHaveFocus(),
+    );
+    await user.click(screen.getByRole('link', { name: 'Skip to content' }));
+    expect(document.getElementById('main')).toHaveFocus();
+  });
 });

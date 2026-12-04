@@ -144,6 +144,17 @@ describe('Template editor', () => {
     ]);
   });
 
+  it('saves with Ctrl/Cmd+S', async () => {
+    const user = userEvent.setup();
+    const { db } = await openEditor();
+    await user.type(screen.getByLabelText('Name'), '!');
+    await user.keyboard('{Control>}s{/Control}');
+    expect(await screen.findByText('Template saved.')).toBeInTheDocument();
+    expect((await templatesRepo(db).get(BUILT_IN_TEMPLATE_IDS.weeklyReport))!.template.name).toBe(
+      'Weekly client report!',
+    );
+  });
+
   it('asks before leaving with unsaved changes', async () => {
     const user = userEvent.setup();
     const { router } = await openEditor();

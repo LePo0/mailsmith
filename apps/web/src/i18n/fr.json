@@ -9,7 +9,8 @@
     "compose": "Rédiger",
     "editor": "Éditeur",
     "brand": "Marque",
-    "themes": "Thèmes"
+    "themes": "Thèmes",
+    "skipToContent": "Aller au contenu"
   },
   "language": {
     "label": "Langue",
@@ -38,7 +39,8 @@
     "export": "Exporter en .md",
     "exportOne": "Exporter {{name}} en .md",
     "edit": "Modifier",
-    "editOne": "Modifier {{name}}"
+    "editOne": "Modifier {{name}}",
+    "emptyText": "Créez un modèle, ou importez un fichier .md partagé par quelqu'un d'autre."
   },
   "compose": {
     "title": "Rédiger",
@@ -153,7 +155,8 @@
     "use": "Utiliser",
     "useOne": "Utiliser {{name}}",
     "selected": "Sélectionné",
-    "previewOf": "Aperçu : {{name}}"
+    "previewOf": "Aperçu : {{name}}",
+    "emptyText": "Les e-mails utilisent la mise en page minimale intégrée. Importez un fichier .theme.md pour en ajouter une autre."
   },
   "notFound": {
     "title": "Page introuvable"
@@ -170,5 +173,23 @@
     "restored_other": "Sauvegarde restaurée ({{count}} modèles).",
     "restoreFailed": "Cette sauvegarde n'a pas pu être restaurée.",
     "invalid": "Ce fichier n'est pas une sauvegarde valide :"
+  },
+  "install": {
+    "label": "Installer l'application",
+    "title": "Installer mailsmith",
+    "text": "Ouvrez-la depuis votre écran d'accueil ou le Dock, et utilisez-la hors ligne.",
+    "iosSteps": "Touchez Partager, puis « Sur l'écran d'accueil ». Une fois installée, elle fonctionne hors ligne et Safari n'effacera pas vos modèles après une semaine sans utilisation.",
+    "button": "Installer",
+    "dismiss": "Masquer cette suggestion"
+  },
+  "error": {
+    "title": "Un problème est survenu",
+    "description": "Cette page n'a pas pu s'afficher. Vos données sont intactes sur cet appareil.",
+    "reload": "Recharger l'application"
+  },
+  "shortcuts": {
+    "copy": "Copier ({{keys}})",
+    "copyText": "Copier le texte ({{keys}})",
+    "save": "Enregistrer ({{keys}})"
   }
 }

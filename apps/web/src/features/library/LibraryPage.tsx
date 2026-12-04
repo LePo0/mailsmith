@@ -1,10 +1,11 @@
 import type { Template } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, FileUp, Pencil, Plus } from 'lucide-react';
+import { Download, FileText, FileUp, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { IssueList } from '@/components/IssueList';
+import { EmptyState } from '@/components/EmptyState';
 import { FilePickerButton } from '@/components/FilePickerButton';
 import { PageHeader } from '@/components/PageHeader';
 import { Toast } from '@/components/Toast';
@@ -84,7 +85,17 @@ export function LibraryPage() {
       {templates === undefined ? (
         <p className="text-muted-foreground">{t('common.loading')}</p>
       ) : templates.length === 0 ? (
-        <p className="text-muted-foreground">{t('library.empty')}</p>
+        <EmptyState
+          icon={FileText}
+          title={t('library.empty')}
+          text={t('library.emptyText')}
+          actions={
+            <Button onClick={() => void handleNew()}>
+              <Plus aria-hidden />
+              {t('library.new')}
+            </Button>
+          }
+        />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {templates.map(({ id, template, builtIn }) => (

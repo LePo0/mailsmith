@@ -4,6 +4,7 @@ import {
   validateTemplate,
   type FormatIssue,
   type Template,
+  DEFAULT_THEME,
 } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Copy, Download, Save, Trash2 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { Label } from '@/components/ui/label';
 import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
 import { templateFile } from '@/db/transfer';
 import { EmailPreview } from '@/features/compose/EmailPreview';
+import { ariaShortcut, SHORTCUTS, shortcutLabel, useShortcut } from '@/hooks/useShortcut';
 import { useToast } from '@/hooks/useToast';
 import { saveFile } from '@/lib/files';
 import { CodeEditor } from './CodeEditor';
@@ -105,7 +107,7 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
-  const themeSelection = useThemes(db);
+  const themeSelection = useThemes(db, DEFAULT_THEME);
   const { theme } = themeSelection;
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const deferredDraft = useDeferredValue(draft);
@@ -153,6 +155,11 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
     void navigate('/', { replace: true });
   }
 
+  // Ctrl/⌘+S saves (and never opens the browser's "Save page" dialog here).
+  useShortcut(SHORTCUTS.save, () => {
+    if (dirty) void handleSave();
+  });
+
   const setMetaField = (key: keyof Meta) => (value: string) =>
     setMeta((current) => ({ ...current, [key]: value }));
 
@@ -163,7 +170,12 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
         description={dirty ? t('editor.unsaved') : t('editor.description')}
         actions={
           <>
-            <Button onClick={() => void handleSave()} disabled={!dirty}>
+            <Button
+              onClick={() => void handleSave()}
+              disabled={!dirty}
+              title={t('shortcuts.save', { keys: shortcutLabel(SHORTCUTS.save) })}
+              aria-keyshortcuts={ariaShortcut(SHORTCUTS.save)}
+            >
               <Save aria-hidden />
               {t('editor.save')}
             </Button>
