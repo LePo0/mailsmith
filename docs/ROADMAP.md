@@ -47,13 +47,13 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 
 ## Step 4 — Compose flow (MVP core value)
 
-- [ ] Pick a template → form generated from `fields` (web editor registry)
-- [ ] Live preview (sanitized HTML in an iframe)
-- [ ] Copy as rich HTML (`navigator.clipboard.write`, `text/html` + `text/plain`)
-- [ ] Copy subject, `mailto:` fallback (text only)
-- [ ] Autosave last values per template (drafts)
-- [ ] Sticky bottom action bar on mobile (Copy / Share)
-- [ ] Share button (`navigator.share`, text) + copy plain text fallback
+- [x] Pick a template → form generated from `fields` (web editor registry)
+- [x] Live preview (sanitized HTML in an iframe)
+- [x] Copy as rich HTML (`navigator.clipboard.write`, `text/html` + `text/plain`)
+- [x] Copy subject, `mailto:` fallback (text only)
+- [x] Autosave last values per template (drafts)
+- [x] Sticky bottom action bar on mobile (Copy / Share)
+- [x] Share button (`navigator.share`, text) + copy plain text fallback
 
 **Done when:** you can produce your real weekly report and paste it correctly in Outlook and Gmail;
 paste is also tested in the Gmail and Outlook mobile apps (Android and/or iOS), with results

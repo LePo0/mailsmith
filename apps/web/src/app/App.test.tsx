@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -74,8 +74,11 @@ describe('App shell', () => {
     const user = userEvent.setup();
     const { router } = await renderApp('/');
     await user.click(await screen.findByRole('link', { name: 'Use' }));
-    expect(router.state.location.pathname).toBe(
-      `/compose/${encodeURIComponent(BUILT_IN_TEMPLATE_IDS.weeklyReport)}`,
+    // Compose is lazy-loaded: navigation completes once its module is loaded.
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        `/compose/${encodeURIComponent(BUILT_IN_TEMPLATE_IDS.weeklyReport)}`,
+      ),
     );
     expect(
       await screen.findByRole('heading', { name: 'Weekly client report' }),
