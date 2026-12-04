@@ -36,11 +36,12 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 
 ## Step 3 — Web shell
 
-- [ ] Tailwind + shadcn/ui setup, layout with sidebar
+- [ ] Tailwind + shadcn/ui setup, mobile-first responsive layout (bottom nav on mobile, sidebar on desktop)
 - [ ] react-i18next with `fr.json` / `en.json`, language switcher
 - [ ] Routes: Library, Compose, Editor, Brand, Themes
 - [ ] Dexie DB: `templates`, `themes`, `brand`, `drafts` tables + repositories
 - [ ] Seed built-in template and theme on first launch
+- [ ] Request persistent storage (`navigator.storage.persist()`) on first launch
 
 **Done when:** app runs, switches FR/EN, lists the seeded template from IndexedDB.
 
@@ -51,8 +52,12 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 - [ ] Copy as rich HTML (`navigator.clipboard.write`, `text/html` + `text/plain`)
 - [ ] Copy subject, `mailto:` fallback (text only)
 - [ ] Autosave last values per template (drafts)
+- [ ] Sticky bottom action bar on mobile (Copy / Share)
+- [ ] Share button (`navigator.share`, text) + copy plain text fallback
 
-**Done when:** you can produce your real weekly report and paste it correctly in Outlook and Gmail.
+**Done when:** you can produce your real weekly report and paste it correctly in Outlook and Gmail;
+paste is also tested in the Gmail and Outlook mobile apps (Android and/or iOS), with results
+documented in `docs/mobile-paste-results.md`.
 
 ## Step 5 — Template management
 
@@ -61,6 +66,7 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 - [ ] Body editor (CodeMirror, Markdown + Handlebars) with live preview
 - [ ] Import `.md` (validate, show errors) / export `.md`
 - [ ] Export / import all data as a `.zip` backup
+- [ ] Export / import works from mobile (file picker + share sheet)
 
 **Done when:** a template created in the app, exported, then re-imported is identical.
 
@@ -78,9 +84,11 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 - [ ] vite-plugin-pwa: manifest, icons, offline cache
 - [ ] Empty states, error states, keyboard shortcuts for copy
 - [ ] Basic a11y pass (labels, focus, contrast)
-- [ ] Playwright E2E: compose → copy
+- [ ] Playwright E2E: compose → copy, also run with a mobile viewport
+- [ ] Install prompts tested on Android Chrome and iOS Safari
+- [ ] "Install the app" hint on iOS (Add to Home Screen)
 
-**Done when:** app installs on desktop, works offline, E2E passes in CI.
+**Done when:** app installs on desktop, Android and iOS, works offline, E2E passes in CI (desktop + mobile viewport).
 
 ## Step 8 — Open-source release v0.1.0
 
@@ -96,3 +104,5 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 - In-app gallery fetching community templates from the repo
 - Tauri desktop app, browser extension reusing `core`
 - Multiple brands (several clients/companies)
+- QR-code transfer between devices
+- Optional sync via a user-owned cloud file
