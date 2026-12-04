@@ -110,8 +110,33 @@ Hello {{client}},
 {{/if}}
 ```
 
-Theme tokens (frontmatter): `primary`, `accent` (color), `logo` (image), `font` (font).
-Referenced in theme HTML as `{{brand.primary}}`, `{{brand.logo}}`, etc.
+Theme (`themes/minimal.theme.md`): frontmatter declares the brand tokens it uses
+(type `color` | `image` | `font` | `text`, optional `label` and `default`); the body is the HTML layout.
+
+<!-- prettier-ignore -->
+```markdown
+---
+formatVersion: 1
+name: Minimal
+tokens:
+  primary: { type: color, default: "#1f2937" }
+  logo: { type: image }
+  font: { type: font, default: "Arial, Helvetica, sans-serif" }
+---
+<table role="presentation" width="100%">…{{{content}}}…</table>
+```
+
+Brand values (`primary`, `accent`, `logo`, `font`, `signature`) override token defaults and are
+referenced in theme HTML as `{{brand.primary}}`, `{{brand.logo}}`, etc.
+
+Parsing rules (`packages/core/src/format`):
+
+- `parseX(source)` never throws on bad input: it returns `{ ok: true, value }` or
+  `{ ok: false, issues }`, each issue with `path`, `message` and `line` (`formatIssues` for display).
+- Objects are strict: unknown keys are reported (catches typos).
+- `serializeX` writes canonical files (fixed key order, flow-style list items, Handlebars strings
+  double-quoted); `serialize(parse(md))` is stable. Files in `templates/` and `themes/` are
+  canonical and excluded from Prettier.
 
 ## Commands
 
