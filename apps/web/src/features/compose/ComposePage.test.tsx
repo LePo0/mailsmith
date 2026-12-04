@@ -67,7 +67,7 @@ describe('ComposePage', () => {
       'One item per line.',
     );
     expect(screen.getByLabelText(/Blockers/)).not.toBeRequired();
-    expect(screen.getByText('(optional)')).toBeInTheDocument();
+    expect(screen.getAllByText('(optional)')).toHaveLength(2);
   });
 
   it('updates the subject and the sanitized preview live', async () => {

@@ -106,8 +106,9 @@ mailsmith/
   (`templatesRepo(db)`, `themesRepo(db)`, `brandRepo(db)`, `draftsRepo(db)`), which validate with
   the core Zod schemas on write. Reactive reads use `useLiveQuery`. A `meta` table holds app
   bookkeeping (applied seed version). Built-ins have stable ids (`builtin:...`) and are seeded
-  by seed version (each built-in has a `since` version: an upgrade adds only newer ones), so
-  a deleted built-in is never re-added.
+  by seed version (each built-in has a `since` version: an upgrade adds only newer ones, and an
+  `updated` version: an upgrade replaces copies still marked `builtIn`, i.e. never edited), so
+  a deleted built-in is never re-added and an edited one is never overwritten.
 - **i18n:** keys are typed from `en.json` (`t('nav.libary')` fails to compile); a test checks
   that `fr.json` and `en.json` have the same keys.
 - **Compose output:** `features/compose/output.ts` wraps clipboard, share and `mailto:` behind an
@@ -183,6 +184,7 @@ fields:
   - { id: project, type: text }
   - { id: week, type: text }
   - { id: done, type: list, label: Done this week }
+  - { id: next, type: list, label: Planned next week, optional: true }
   - { id: blockers, type: textarea, optional: true }
 ---
 
@@ -190,6 +192,11 @@ Hello {{client}},
 
 **Done this week**
 {{field "done"}}
+
+{{#if next}}
+**Planned next week**
+{{field "next"}}
+{{/if}}
 
 {{#if blockers}}
 **Attention points**: {{blockers}}

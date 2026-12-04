@@ -1,7 +1,10 @@
 import type { MailsmithDb } from './database';
 
-/** Bump to add new built-ins for existing users (seeding only adds missing ids). */
-export const SEED_VERSION = 3;
+/**
+ * Bump to add new built-ins, or update unedited ones, for existing users
+ * (see `since` / `updated` in `seed.ts`).
+ */
+export const SEED_VERSION = 4;
 export const SEED_KEY = 'seedVersion';
 
 export const BUILT_IN_TEMPLATE_IDS = {

@@ -36,6 +36,13 @@ function renderOk(...args: Parameters<typeof render>): RenderedEmail {
 }
 
 describe('render (weekly-report fixture)', () => {
+  it('shows "Planned next week" only when filled', () => {
+    expect(renderOk(fixture, values).text).not.toContain('Planned next week');
+    const email = renderOk(fixture, { ...values, next: ['Launch', ' '] });
+    expect(email.text).toContain('Planned next week\n\n- Launch');
+    expect(email.html).toMatch(/Planned next week[\s\S]*<li[^>]*>Launch<\/li>/);
+  });
+
   it('renders subject, html and text with the default theme and a brand', () => {
     const email = renderOk(fixture, values, undefined, brand);
     expect(email.subject).toBe('Weekly report 49 – Website');
