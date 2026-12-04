@@ -1,0 +1,132 @@
+# CLAUDE.md — mailsmith
+
+Open-source, local-first web app (installable PWA) to generate emails from reusable templates.
+A user picks a template, fills a generated form, gets a branded email preview, and copies it
+as rich HTML into Outlook / Gmail. Templates and themes are plain files the community can share.
+
+See `docs/ROADMAP.md` for the step-by-step plan. Always check which step is in progress before coding.
+
+## Core concepts (keep them separate)
+
+| Layer        | What it is                                            | Stored as                  | Shared? |
+|--------------|-------------------------------------------------------|----------------------------|---------|
+| **Template** | Content + fields (no styling)                         | `.md` with YAML frontmatter | yes     |
+| **Theme**    | Email layout (header, sections, footer), uses tokens  | `.theme.md` / HTML + YAML  | yes     |
+| **Brand**    | User's colors, logo, font, signature                  | local only (IndexedDB)     | no      |
+
+Final email = Template × values × Theme × Brand.
+
+## Stack
+
+- Monorepo: **pnpm workspaces**
+- `packages/core`: pure TypeScript, **no React, no DOM-only APIs unless isolated** (must run in Vitest/Node)
+  - `yaml` (frontmatter parsing — do NOT use gray-matter, it needs Buffer in the browser)
+  - `handlebars` (variables, `#each`, `#if`)
+  - `marked` (Markdown → HTML)
+  - `zod` (validation of templates, themes, values)
+  - `juice/client` (CSS inlining for email clients)
+  - `dompurify` (sanitize final HTML)
+- `apps/web`: Vite + React + TypeScript
+  - Tailwind + shadcn/ui
+  - Dexie (IndexedDB)
+  - react-i18next (FR + EN from day one, no hardcoded UI strings)
+  - vite-plugin-pwa
+  - CodeMirror for the template body editor
+- Tests: Vitest (core + web), Playwright later for E2E
+- Lint/format: ESLint + Prettier
+
+## Repository layout
+
+```
+mailsmith/
+├─ packages/core/src/
+│  ├─ format/      # parse/serialize .md frontmatter, zod schemas, formatVersion migrations
+│  ├─ fields/      # field type registry (one file per type)
+│  ├─ render/      # pipeline: fill → markdown → theme → inline → sanitize
+│  └─ index.ts     # public API only
+├─ apps/web/src/
+│  ├─ features/    # library, compose, editor, brand, themes
+│  ├─ components/ui/  # shadcn components
+│  ├─ db/          # Dexie schema + repositories
+│  └─ i18n/        # fr.json, en.json
+├─ templates/      # community templates (.md) — also used as test fixtures
+├─ themes/         # community themes
+└─ docs/
+```
+
+## Architecture rules
+
+- **Data, not classes.** Templates, themes and brand are plain serializable objects.
+  No class instances in state or storage.
+- **Behavior lives in the field registry.** Each field type is one entry:
+  ```ts
+  interface FieldType<V> {
+    type: string;
+    schema: z.ZodType<V>;          // value validation
+    defaultValue: V;
+    toHtml(value: V): string;      // used by the {{field "id"}} helper
+    toText(value: V): string;      // plain-text version
+  }
+  ```
+  `core` holds `schema/defaultValue/toHtml/toText`; `apps/web` holds a parallel registry of
+  React editors keyed by `type`. Adding a field type = one file in each.
+- **Rendering is a chain of pure functions**, each unit-tested:
+  `parseTemplate(md) → validateValues(t, v) → fillBody(t, v) → markdownToHtml → applyTheme(html, theme, brand) → inlineCss → sanitize`
+  Also produce a plain-text version (`fillBody` → strip markdown).
+- **Every file format has `formatVersion`.** Parsing goes through a migration step;
+  never break existing shared files.
+- **Untrusted content.** Imported templates/themes are untrusted:
+  - no JS, no `<script>`, no event handlers, no custom Handlebars helpers from files
+  - triple-stash `{{{ }}}` allowed only for the `content` slot in themes
+  - always DOMPurify before preview or copy
+- **Email-client constraints** for themes: table-based layout, inline styles (juice),
+  web-safe fonts with fallbacks, logo as public URL preferred (data URIs get stripped by Gmail on paste).
+- `core` public API is exported only from `packages/core/src/index.ts`.
+
+## File formats
+
+Template (`templates/weekly-report.md`):
+```markdown
+---
+formatVersion: 1
+name: Weekly client report
+subject: "Weekly report {{week}} – {{project}}"
+fields:
+  - { id: client, type: text, label: Client name }
+  - { id: project, type: text }
+  - { id: week, type: text }
+  - { id: done, type: list, label: Done this week }
+  - { id: blockers, type: textarea, optional: true }
+---
+Hello {{client}},
+
+**Done this week**
+{{field "done"}}
+
+{{#if blockers}}
+**Attention points**: {{blockers}}
+{{/if}}
+```
+
+Theme tokens (frontmatter): `primary`, `accent` (color), `logo` (image), `font` (font).
+Referenced in theme HTML as `{{brand.primary}}`, `{{brand.logo}}`, etc.
+
+## Commands
+
+```bash
+pnpm install
+pnpm dev            # apps/web dev server
+pnpm test           # all Vitest suites
+pnpm -F core test   # core only
+pnpm lint
+pnpm build
+```
+
+## Conventions
+
+- Code, comments, commits, docs: **English**. UI: FR + EN via i18n keys.
+- Conventional Commits (`feat(core): ...`, `fix(web): ...`).
+- TypeScript `strict: true`, no `any` except in the field registry map.
+- Write tests for every `core` function before wiring it into the UI.
+- Small PR-sized steps; update `docs/ROADMAP.md` checkboxes when a step is done.
+- License: MIT.
