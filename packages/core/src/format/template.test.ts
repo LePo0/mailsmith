@@ -31,6 +31,7 @@ describe('parseTemplate', () => {
       { id: 'project', type: 'text' },
       { id: 'week', type: 'text' },
       { id: 'done', type: 'list', label: 'Done this week' },
+      { id: 'next', type: 'list', label: 'Planned next week', optional: true },
       { id: 'blockers', type: 'textarea', optional: true },
     ]);
     expect(template.body.startsWith('Hello {{client}},\n')).toBe(true);

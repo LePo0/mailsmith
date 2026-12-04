@@ -13,9 +13,13 @@ All notable changes to this project are documented here. The format follows
 - Optional template `locale` (e.g. `fr-FR`) used to format dates and numbers; picker in the
   template editor.
 
+- "Weekly client report": optional "Planned next week" list.
+
 ### Changed
 
-- The "Meeting follow-up" built-in template uses a date field (new installs).
+- Built-in templates you have not edited are updated with the app: the weekly report gets the
+  "Planned next week" list and "Meeting follow-up" a date field. Edited copies are kept as is.
+- Blank list items are ignored by `{{#if}}` and `{{#each}}` too.
 - Saved field values that no longer fit a field (after a type change or a removed option) are
   shown as empty instead of blocking the preview.
 

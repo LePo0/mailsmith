@@ -41,7 +41,12 @@ const ESCAPERS: Record<FillMode | 'subject', Escaper> = {
 
 function escapeValue(value: unknown, escape: Escaper): unknown {
   if (typeof value === 'string') return escape(value);
-  if (Array.isArray(value)) return value.map((item) => escapeValue(item, escape));
+  // Blank list items are ignored everywhere, so `{{#if list}}` is false for a list of blanks.
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => typeof item !== 'string' || item.trim() !== '')
+      .map((item) => escapeValue(item, escape));
+  }
   return value;
 }
 

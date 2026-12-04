@@ -10,7 +10,7 @@ describe('App shell', () => {
       await screen.findByRole('heading', { name: 'Weekly client report' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Meeting follow-up' })).toBeInTheDocument();
-    expect(screen.getByText('5 fields')).toBeInTheDocument();
+    expect(screen.getAllByText('6 fields')).toHaveLength(2);
     expect(screen.getAllByText('Built-in')).toHaveLength(2);
   });
 
@@ -24,7 +24,7 @@ describe('App shell', () => {
 
     expect(await screen.findByRole('heading', { name: 'Modèles' })).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Bibliothèque' }).length).toBeGreaterThan(0);
-    expect(screen.getByText('5 champs')).toBeInTheDocument();
+    expect(screen.getAllByText('6 champs')).toHaveLength(2);
     expect(document.documentElement.lang).toBe('fr');
     for (const group of screen.getAllByRole('group', { name: 'Langue' })) {
       expect(within(group).getByRole('button', { name: 'fr' })).toHaveAttribute(
