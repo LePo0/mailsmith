@@ -7,7 +7,7 @@ import {
   type Theme,
   type Values,
 } from '@mailsmith/core';
-import type { MailsmithDb, TemplateRecord, ThemeRecord } from './database';
+import type { BrandRecord, MailsmithDb, TemplateRecord, ThemeRecord } from './database';
 
 export interface SaveOptions {
   /** Existing id to update; a new id is generated when omitted. */
@@ -78,20 +78,47 @@ export function themesRepo(db: MailsmithDb) {
   };
 }
 
+/** Id of the first brand (also the id of the brand in version-1 backups). */
 export const DEFAULT_BRAND_ID = 'default';
 
-export function brandRepo(db: MailsmithDb) {
+export function brandsRepo(db: MailsmithDb) {
   return {
-    async get(): Promise<Brand> {
-      return (await db.brand.get(DEFAULT_BRAND_ID))?.brand ?? {};
+    /** Oldest first, so the first brand stays first. */
+    async list(): Promise<BrandRecord[]> {
+      return (await db.brand.toArray()).sort(
+        (a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0) || a.id.localeCompare(b.id),
+      );
     },
-    async save(brand: Brand): Promise<void> {
-      await db.brand.put({
-        id: DEFAULT_BRAND_ID,
-        brand: BrandSchema.parse(brand),
-        updatedAt: Date.now(),
+    get: (id: string) => db.brand.get(id),
+    /** Adds a brand; the first one gets `DEFAULT_BRAND_ID`. Returns its id. */
+    async create(name: string, brand: Brand = {}): Promise<string> {
+      const valid = BrandSchema.parse(brand);
+      return db.transaction('rw', db.brand, async () => {
+        const id = (await db.brand.count()) === 0 ? DEFAULT_BRAND_ID : crypto.randomUUID();
+        const now = Date.now();
+        await db.brand.put({ id, name, brand: valid, createdAt: now, updatedAt: now });
+        return id;
       });
     },
+    /** Validates and stores the brand settings, creating the record if needed. */
+    async save(id: string, brand: Brand): Promise<void> {
+      const valid = BrandSchema.parse(brand);
+      await db.transaction('rw', db.brand, async () => {
+        const existing = await db.brand.get(id);
+        const now = Date.now();
+        await db.brand.put({
+          ...existing,
+          id,
+          brand: valid,
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        });
+      });
+    },
+    async rename(id: string, name: string): Promise<void> {
+      await db.brand.update(id, { name, updatedAt: Date.now() });
+    },
+    remove: (id: string) => db.brand.delete(id),
   };
 }
 

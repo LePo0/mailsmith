@@ -9,11 +9,11 @@ See `docs/ROADMAP.md` for the step-by-step plan. Always check which step is in p
 
 ## Core concepts (keep them separate)
 
-| Layer        | What it is                                           | Stored as                   | Shared? |
-| ------------ | ---------------------------------------------------- | --------------------------- | ------- |
-| **Template** | Content + fields (no styling)                        | `.md` with YAML frontmatter | yes     |
-| **Theme**    | Email layout (header, sections, footer), uses tokens | `.theme.md` / HTML + YAML   | yes     |
-| **Brand**    | User's colors, logo, font, signature                 | local only (IndexedDB)      | no      |
+| Layer        | What it is                                            | Stored as                   | Shared? |
+| ------------ | ----------------------------------------------------- | --------------------------- | ------- |
+| **Template** | Content + fields (no styling)                         | `.md` with YAML frontmatter | yes     |
+| **Theme**    | Email layout (header, sections, footer), uses tokens  | `.theme.md` / HTML + YAML   | yes     |
+| **Brand**    | User's colors, logo, font, signature (one per client) | local only (IndexedDB)      | no      |
 
 Final email = Template × values × Theme × Brand.
 
@@ -120,9 +120,13 @@ mailsmith/
   imports are validated (`parseTemplate` + `checkFieldTypes`, `parseThemeImport`) and never
   partially applied. It is not exported from `@/db` (it pulls in Handlebars): import it from
   `@/db/transfer` in lazy pages, or with `await import()` in always-loaded ones (Library).
-- **Themes and brand:** built-in themes are the files in `themes/` (seeded with stable ids);
+- **Themes and brands:** built-in themes are the files in `themes/` (seeded with stable ids);
   `useThemes(db)` gives the list and the selected theme (a `meta` preference shared by Compose,
-  Editor, Brand and Themes). The brand page autosaves valid values only; an uploaded logo is a
+  Editor, Brand and Themes). Brands work the same way: `brandsRepo(db)` (the `brand` table, one
+  row per brand with a `name`; the first brand has id `default`, created on the first visit of
+  the Brand page) and `useBrands(db)` with a `selectedBrandId` preference; `BrandSelect` /
+  `ThemeSelect` show only when there are 2+. A missing name reads "My brand"
+  (`useBrandName`). The brand page autosaves valid values only; an uploaded logo is a
   data URI (≤ 200 KB, PNG/JPEG/GIF/WebP) and always shows the "Gmail strips it" warning.
 - **Bundle:** every page that renders an email is a lazy route; keep the main chunk free of the
   render pipeline.
@@ -242,7 +246,8 @@ Rendering rules (`packages/core/src/render`):
   so unused parts are tree-shaken from the web bundle.
 
 Backup (`packages/core/src/backup`): a `.zip` with `manifest.json` (`backupVersion`), canonical
-`templates/*.md` and `themes/*.theme.md`, `brand.json` and `drafts.json`. `readBackup` validates
+`templates/*.md` and `themes/*.theme.md`, `brands.json` (`[{ id, name, brand }]`, version 2;
+version 1 had a single `brand.json`, still read as the `default` brand) and `drafts.json`. `readBackup` validates
 every entry before returning anything; newer `backupVersion`s are rejected.
 
 ## Commands

@@ -1,5 +1,4 @@
 import { DEFAULT_THEME } from '@mailsmith/core';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Check, Download, FileUp, LayoutTemplate, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +10,7 @@ import { Toast } from '@/components/Toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { brandRepo, themesRepo, useDb, useThemes } from '@/db';
+import { themesRepo, useBrands, useDb, useThemes } from '@/db';
 import { importThemeFiles, themeFile, type ImportReport } from '@/db/transfer';
 import { useToast } from '@/hooks/useToast';
 import { saveFile } from '@/lib/files';
@@ -22,7 +21,8 @@ export function ThemesPage() {
   const db = useDb();
   const selection = useThemes(db, DEFAULT_THEME);
   const { themes, selectedId, select } = selection;
-  const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
+  const brandSelection = useBrands(db);
+  const { brand } = brandSelection;
   const { toast, notify, clear } = useToast();
   const [failed, setFailed] = useState<ImportReport['failed']>([]);
 

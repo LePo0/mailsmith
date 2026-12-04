@@ -1,6 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { brandRepo } from '@/db';
+import { brandsRepo, type MailsmithDb } from '@/db';
 import { renderApp } from '@/test/renderApp';
 
 async function openBrand() {
@@ -8,6 +8,9 @@ async function openBrand() {
   await screen.findByLabelText('Primary color');
   return app;
 }
+
+/** Settings of the first (selected) brand. */
+const firstBrand = async (db: MailsmithDb) => (await brandsRepo(db).list())[0]?.brand ?? {};
 
 const previewHtml = () => screen.getByTitle('Email preview').getAttribute('srcdoc') ?? '';
 
@@ -21,7 +24,7 @@ describe('Brand page', () => {
     await user.type(screen.getByLabelText('Signature'), 'Jane — ACME');
 
     await waitFor(async () =>
-      expect(await brandRepo(db).get()).toEqual({
+      expect(await firstBrand(db)).toEqual({
         primary: '#ff0000',
         logo: 'https://acme.test/logo.png',
         font: 'Georgia, serif',
@@ -44,7 +47,7 @@ describe('Brand page', () => {
     expect(screen.getByLabelText('Primary color')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByRole('status')).toHaveTextContent('Not saved');
     await new Promise((resolve) => setTimeout(resolve, 500));
-    expect(await brandRepo(db).get()).toEqual({});
+    expect(await firstBrand(db)).toEqual({});
   });
 
   it('uploads a logo as an embedded image, with a warning,', async () => {
@@ -58,7 +61,7 @@ describe('Brand page', () => {
     expect(await screen.findByText(/Gmail removes embedded images/)).toBeInTheDocument();
     expect(screen.getByLabelText('Logo')).toHaveValue('Uploaded image');
     await waitFor(async () =>
-      expect((await brandRepo(db).get()).logo).toBe('data:image/png;base64,AQID'),
+      expect((await firstBrand(db)).logo).toBe('data:image/png;base64,AQID'),
     );
 
     await user.upload(
@@ -68,13 +71,14 @@ describe('Brand page', () => {
     expect(screen.getByText('Use a PNG, JPEG, GIF or WebP image.')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Remove the logo' }));
-    await waitFor(async () => expect((await brandRepo(db).get()).logo).toBeUndefined());
+    await waitFor(async () => expect((await firstBrand(db)).logo).toBeUndefined());
   });
 
   it('shows the same brand in both built-in themes', async () => {
     const user = userEvent.setup();
     await renderApp('/brand', {
-      setup: (db) => brandRepo(db).save({ primary: '#ff0000', logo: 'https://acme.test/logo.png' }),
+      setup: (db) =>
+        brandsRepo(db).create('', { primary: '#ff0000', logo: 'https://acme.test/logo.png' }),
     });
     const theme = await screen.findByLabelText('Theme');
     for (const name of ['Minimal', 'Header banner']) {
@@ -84,5 +88,42 @@ describe('Brand page', () => {
     }
     // Header banner: brand color as banner background.
     expect(previewHtml()).toMatch(/background-color: #ff0000/);
+  });
+
+  it('manages several brands: new, rename, switch, duplicate, delete', async () => {
+    const user = userEvent.setup();
+    const { db } = await openBrand();
+    expect(screen.getByLabelText('Brand')).toHaveDisplayValue('My brand');
+    expect(screen.getByRole('button', { name: 'Delete My brand' })).toBeDisabled();
+    await user.type(screen.getByLabelText('Primary color'), '#ff0000');
+
+    await user.click(screen.getByRole('button', { name: 'New brand' }));
+    await waitFor(() => expect(screen.getByLabelText('Brand')).toHaveDisplayValue('Brand 2'));
+    expect(await screen.findByLabelText('Primary color')).toHaveValue('');
+    await user.clear(screen.getByLabelText('Brand name'));
+    await user.type(screen.getByLabelText('Brand name'), 'Globex');
+    await user.type(screen.getByLabelText('Primary color'), '#00ff00');
+
+    await user.selectOptions(screen.getByLabelText('Brand'), 'My brand');
+    await waitFor(async () =>
+      expect(await screen.findByLabelText('Primary color')).toHaveValue('#ff0000'),
+    );
+
+    await waitFor(async () =>
+      expect((await brandsRepo(db).list()).map((r) => [r.name, r.brand.primary])).toEqual([
+        ['', '#ff0000'],
+        ['Globex', '#00ff00'],
+      ]),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Duplicate My brand' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Brand')).toHaveDisplayValue('My brand (copy)'),
+    );
+    expect(await screen.findByLabelText('Primary color')).toHaveValue('#ff0000');
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await user.click(screen.getByRole('button', { name: 'Delete My brand (copy)' }));
+    await waitFor(async () => expect(await brandsRepo(db).list()).toHaveLength(2));
   });
 });

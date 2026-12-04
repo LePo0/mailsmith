@@ -1,9 +1,10 @@
 import type { Template } from '@mailsmith/core';
 import { createTestDatabase } from '@/test/db';
 import {
-  brandRepo,
+  brandsRepo,
   BUILT_IN_TEMPLATE_IDS,
   BUILT_IN_THEME_IDS,
+  DEFAULT_BRAND_ID,
   draftsRepo,
   templatesRepo,
   themesRepo,
@@ -52,13 +53,38 @@ describe('templatesRepo', () => {
   });
 });
 
-describe('brandRepo', () => {
-  it('returns an empty brand by default and validates on save', async () => {
-    const repo = brandRepo(createTestDatabase());
-    expect(await repo.get()).toEqual({});
-    await repo.save({ primary: '#123456' });
-    expect(await repo.get()).toEqual({ primary: '#123456' });
-    await expect(repo.save({ primary: 'blue' })).rejects.toThrow();
+describe('brandsRepo', () => {
+  it('creates brands (the first one with the default id), lists them oldest first', async () => {
+    const repo = brandsRepo(createTestDatabase());
+    expect(await repo.list()).toEqual([]);
+    const first = await repo.create('ACME', { primary: '#123456' });
+    const second = await repo.create('Globex');
+    expect(first).toBe(DEFAULT_BRAND_ID);
+    expect(second).not.toBe(first);
+    expect((await repo.list()).map((r) => [r.id, r.name, r.brand])).toEqual([
+      [first, 'ACME', { primary: '#123456' }],
+      [second, 'Globex', {}],
+    ]);
+  });
+
+  it('validates on save, renames and removes', async () => {
+    const repo = brandsRepo(createTestDatabase());
+    const id = await repo.create('ACME');
+    await repo.save(id, { accent: '#abcdef' });
+    await repo.rename(id, 'ACME Corp');
+    expect(await repo.get(id)).toMatchObject({ name: 'ACME Corp', brand: { accent: '#abcdef' } });
+    await expect(repo.save(id, { primary: 'blue' })).rejects.toThrow();
+    await expect(repo.create('Bad', { primary: 'blue' })).rejects.toThrow();
+    await repo.remove(id);
+    expect(await repo.list()).toEqual([]);
+  });
+
+  it('reads a brand saved by an older version (no name, no createdAt)', async () => {
+    const db = createTestDatabase();
+    await db.brand.put({ id: DEFAULT_BRAND_ID, brand: { primary: '#123456' }, updatedAt: 1 });
+    expect(await brandsRepo(db).list()).toEqual([
+      { id: DEFAULT_BRAND_ID, brand: { primary: '#123456' }, updatedAt: 1 },
+    ]);
   });
 });
 

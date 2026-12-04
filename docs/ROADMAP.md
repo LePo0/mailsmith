@@ -111,11 +111,21 @@ documented in `docs/mobile-paste-results.md`.
 **Done when:** a template using `date`, `number` and `select` can be created in the editor,
 exported, re-imported, and renders formatted values in both EN and FR locales.
 
+## Step 10 — Multiple brands
+
+- [x] Several brands (one per client or company), each with a name; the first brand keeps the existing settings
+- [x] Brand page: pick, create, rename, duplicate, delete (at least one brand remains)
+- [x] Brand picker next to the theme picker in Compose and the template editor (selection saved)
+- [x] Backup v2 with every brand (`brands.json`); version-1 backups still restore
+- [x] Tests, docs, CHANGELOG
+
+**Done when:** you can write the same weekly report for two clients with their own colors, logo
+and signature by switching the brand in Compose.
+
 ## Later
 
 - More field types: `table`, repeatable sections
 - In-app gallery fetching community templates from the repo
 - Tauri desktop app, browser extension reusing `core`
-- Multiple brands (several clients/companies)
 - QR-code transfer between devices
 - Optional sync via a user-owned cloud file

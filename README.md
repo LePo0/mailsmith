@@ -20,8 +20,8 @@ in your browser.
   builds the form and remembers your last values.
 - **Copy that pastes well**: rich HTML with inlined styles plus a plain-text version, made for
   Outlook and Gmail. Copy the subject separately, or open your email app.
-- **Your brand**: colors, logo, font and signature, applied through themes (two built in, more
-  can be imported).
+- **Your brands**: colors, logo, font and signature, one brand per client or company, applied
+  through themes (two built in, more can be imported).
 - **Template editor**: fields, a Markdown + Handlebars body with highlighting, live preview.
 - **Plain files**: templates are Markdown files, themes are `.theme.md` files. Import, export,
   share them, or back up everything as a `.zip`.

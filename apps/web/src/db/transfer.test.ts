@@ -1,6 +1,6 @@
 import { serializeTemplate, type Template } from '@mailsmith/core';
 import { createTestDatabase } from '@/test/db';
-import { brandRepo, BUILT_IN_TEMPLATE_IDS, draftsRepo, templatesRepo } from '.';
+import { brandsRepo, BUILT_IN_TEMPLATE_IDS, draftsRepo, templatesRepo } from '.';
 import { seedDatabase } from './seed';
 import { backupFile, importTemplateFiles, restoreBackup, templateFile } from './transfer';
 
@@ -45,7 +45,8 @@ describe('backup', () => {
     const source = createTestDatabase();
     await seedDatabase(source);
     const id = await templatesRepo(source).save(template);
-    await brandRepo(source).save({ primary: '#ff0000' });
+    await brandsRepo(source).create('ACME', { primary: '#ff0000' });
+    await brandsRepo(source).create('Globex', { primary: '#00ff00' });
     await draftsRepo(source).save(id, { who: 'Ada' });
 
     const file = await backupFile(source, new Date('2026-12-04T10:00:00Z'));
@@ -60,7 +61,12 @@ describe('backup', () => {
       true,
     );
     expect(await templatesRepo(target).get(other)).toBeDefined();
-    expect(await brandRepo(target).get()).toEqual({ primary: '#ff0000' });
+    expect(
+      (await brandsRepo(target).list()).map(({ id, name, brand }) => [id, name, brand]),
+    ).toEqual([
+      ['default', 'ACME', { primary: '#ff0000' }],
+      [expect.any(String), 'Globex', { primary: '#00ff00' }],
+    ]);
     expect(await draftsRepo(target).get(id)).toEqual({ who: 'Ada' });
   });
 
