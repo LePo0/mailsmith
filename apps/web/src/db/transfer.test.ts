@@ -1,6 +1,7 @@
 import { serializeTemplate, type Template } from '@mailsmith/core';
 import { createTestDatabase } from '@/test/db';
-import { brandRepo, BUILT_IN_TEMPLATE_IDS, draftsRepo, seedDatabase, templatesRepo } from '.';
+import { brandRepo, BUILT_IN_TEMPLATE_IDS, draftsRepo, templatesRepo } from '.';
+import { seedDatabase } from './seed';
 import { backupFile, importTemplateFiles, restoreBackup, templateFile } from './transfer';
 
 const template: Template = {

@@ -2,18 +2,9 @@ import { formatIssues, parseTemplate, parseTheme, type ParseResult } from '@mail
 import weeklyReportSource from '../../../../templates/weekly-report.md?raw';
 import headerBannerSource from '../../../../themes/header-banner.theme.md?raw';
 import minimalSource from '../../../../themes/minimal.theme.md?raw';
+import { BUILT_IN_TEMPLATE_IDS, BUILT_IN_THEME_IDS, SEED_KEY, SEED_VERSION } from './builtins';
 import type { MailsmithDb } from './database';
 import { templatesRepo, themesRepo } from './repositories';
-
-/** Bump to add new built-ins for existing users (seeding only adds missing ids). */
-export const SEED_VERSION = 2;
-const SEED_KEY = 'seedVersion';
-
-export const BUILT_IN_TEMPLATE_IDS = { weeklyReport: 'builtin:weekly-report' } as const;
-export const BUILT_IN_THEME_IDS = {
-  minimal: 'builtin:minimal',
-  headerBanner: 'builtin:header-banner',
-} as const;
 
 /** Seed 1 stored the minimal theme as "Default" under this id. */
 const LEGACY_DEFAULT_THEME_ID = 'builtin:default';

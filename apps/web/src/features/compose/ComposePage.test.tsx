@@ -9,9 +9,9 @@ import {
   DbProvider,
   draftsRepo,
   preferencesRepo,
-  seedDatabase,
   type MailsmithDb,
 } from '@/db';
+import { seedDatabase } from '@/db/seed';
 import { createTestDatabase } from '@/test/db';
 import { AUTOSAVE_DELAY_MS } from './useDraftValues';
 
@@ -143,6 +143,19 @@ describe('ComposePage', () => {
     await user.click(copy!);
     const item = clipboard.write.mock.calls[0]![0][0] as FakeClipboardItem;
     expect(await item.items['text/html']!.text()).toContain('bgcolor="#1f2937"');
+  });
+
+  it('copies with Ctrl/Cmd+Enter, and plain text with Ctrl/Cmd+Shift+Enter', async () => {
+    const { user, clipboard } = await setup();
+    await fillReport(user);
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(clipboard.write).toHaveBeenCalledOnce();
+    await user.keyboard('{Meta>}{Shift>}{Enter}{/Shift}{/Meta}');
+    expect(clipboard.writeText).toHaveBeenCalledWith(expect.stringContaining('Hello ACME & Sons'));
+    expect(screen.getAllByRole('button', { name: 'Copy' })[0]).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Control+Enter Meta+Enter',
+    );
   });
 
   it('copies the subject', async () => {

@@ -1,3 +1,4 @@
+import { DEFAULT_THEME } from '@mailsmith/core';
 import type { Brand } from '@mailsmith/core';
 import { ImageUp, RotateCcw, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -80,7 +81,7 @@ function useBrandForm(db: MailsmithDb) {
 export function BrandPage() {
   const { t } = useTranslation();
   const db = useDb();
-  const themeSelection = useThemes(db);
+  const themeSelection = useThemes(db, DEFAULT_THEME);
   const { form, valid, parsed, set } = useBrandForm(db);
 
   if (!form || !parsed) return <p className="text-muted-foreground">{t('common.loading')}</p>;

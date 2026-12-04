@@ -1,6 +1,7 @@
 export * from './database';
 export * from './repositories';
-export { seedDatabase, SEED_VERSION, BUILT_IN_TEMPLATE_IDS, BUILT_IN_THEME_IDS } from './seed';
+export { BUILT_IN_TEMPLATE_IDS, BUILT_IN_THEME_IDS, needsSeed, SEED_VERSION } from './builtins';
+// `seedDatabase` lives in './seed' (imported on demand: it pulls in the file parsers).
 export { useDb } from './context';
 export { DbProvider } from './DbProvider';
 export * from './preferences';
