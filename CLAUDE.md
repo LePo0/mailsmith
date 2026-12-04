@@ -88,6 +88,20 @@ mailsmith/
   web-safe fonts with fallbacks, logo as public URL preferred (data URIs get stripped by Gmail on paste).
 - `core` public API is exported only from `packages/core/src/index.ts`.
 
+### Web app
+
+- **Routing:** hash router (`#/compose/...`), so static hosting and the offline PWA need no
+  server rewrites. Routes live in `apps/web/src/app/routes.tsx` (shared with tests).
+- **Database:** components get the Dexie instance from `useDb()` and go through repositories
+  (`templatesRepo(db)`, `themesRepo(db)`, `brandRepo(db)`, `draftsRepo(db)`), which validate with
+  the core Zod schemas on write. Reactive reads use `useLiveQuery`. A `meta` table holds app
+  bookkeeping (applied seed version). Built-ins have stable ids (`builtin:...`) and are seeded
+  once per seed version; a deleted built-in is not re-added.
+- **i18n:** keys are typed from `en.json` (`t('nav.libary')` fails to compile); a test checks
+  that `fr.json` and `en.json` have the same keys.
+- **Tests:** `fake-indexeddb` provides IndexedDB in Vitest; use `createTestDatabase()` for a
+  fresh database per test.
+
 ### Mobile
 
 The app must be usable on phones as an installed PWA (Android Chrome install,

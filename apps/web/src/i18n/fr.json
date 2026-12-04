@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "mailsmith",
+    "tagline": "Des e-mails à partir de modèles réutilisables"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "library": "Bibliothèque",
+    "compose": "Rédiger",
+    "editor": "Éditeur",
+    "brand": "Marque",
+    "themes": "Thèmes"
+  },
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français"
+  },
+  "common": {
+    "loading": "Chargement…",
+    "builtIn": "Intégré",
+    "comingSoon": "Bientôt disponible."
+  },
+  "library": {
+    "title": "Modèles",
+    "description": "Choisissez un modèle pour rédiger un e-mail.",
+    "empty": "Aucun modèle pour l'instant.",
+    "fieldCount_one": "{{count}} champ",
+    "fieldCount_other": "{{count}} champs",
+    "use": "Utiliser"
+  },
+  "compose": {
+    "title": "Rédiger",
+    "pickTemplate": "Choisissez un modèle dans la bibliothèque pour commencer.",
+    "templateNotFound": "Ce modèle n'existe plus.",
+    "backToLibrary": "Retour à la bibliothèque"
+  },
+  "editor": {
+    "title": "Éditeur de modèle"
+  },
+  "brand": {
+    "title": "Marque",
+    "description": "Vos couleurs, logo, police et signature. Stockés uniquement sur cet appareil."
+  },
+  "themes": {
+    "title": "Thèmes",
+    "description": "Des mises en page d'e-mail qui utilisent votre marque.",
+    "empty": "Aucun thème pour l'instant."
+  },
+  "notFound": {
+    "title": "Page introuvable"
+  }
+}
