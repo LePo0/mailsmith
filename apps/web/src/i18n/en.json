@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "mailsmith",
+    "tagline": "Emails from reusable templates"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "library": "Library",
+    "compose": "Compose",
+    "editor": "Editor",
+    "brand": "Brand",
+    "themes": "Themes"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fr": "Français"
+  },
+  "common": {
+    "loading": "Loading…",
+    "builtIn": "Built-in",
+    "comingSoon": "Coming soon."
+  },
+  "library": {
+    "title": "Templates",
+    "description": "Pick a template to write an email.",
+    "empty": "No templates yet.",
+    "fieldCount_one": "{{count}} field",
+    "fieldCount_other": "{{count}} fields",
+    "use": "Use"
+  },
+  "compose": {
+    "title": "Compose",
+    "pickTemplate": "Pick a template in the library to start.",
+    "templateNotFound": "This template does not exist anymore.",
+    "backToLibrary": "Back to the library"
+  },
+  "editor": {
+    "title": "Template editor"
+  },
+  "brand": {
+    "title": "Brand",
+    "description": "Your colors, logo, font and signature. Stored on this device only."
+  },
+  "themes": {
+    "title": "Themes",
+    "description": "Email layouts that use your brand.",
+    "empty": "No themes yet."
+  },
+  "notFound": {
+    "title": "Page not found"
+  }
+}

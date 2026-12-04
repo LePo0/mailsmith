@@ -36,12 +36,12 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 
 ## Step 3 — Web shell
 
-- [ ] Tailwind + shadcn/ui setup, mobile-first responsive layout (bottom nav on mobile, sidebar on desktop)
-- [ ] react-i18next with `fr.json` / `en.json`, language switcher
-- [ ] Routes: Library, Compose, Editor, Brand, Themes
-- [ ] Dexie DB: `templates`, `themes`, `brand`, `drafts` tables + repositories
-- [ ] Seed built-in template and theme on first launch
-- [ ] Request persistent storage (`navigator.storage.persist()`) on first launch
+- [x] Tailwind + shadcn/ui setup, mobile-first responsive layout (bottom nav on mobile, sidebar on desktop)
+- [x] react-i18next with `fr.json` / `en.json`, language switcher
+- [x] Routes: Library, Compose, Editor, Brand, Themes
+- [x] Dexie DB: `templates`, `themes`, `brand`, `drafts` tables + repositories
+- [x] Seed built-in template and theme on first launch
+- [x] Request persistent storage (`navigator.storage.persist()`) on first launch
 
 **Done when:** app runs, switches FR/EN, lists the seeded template from IndexedDB.
 

@@ -1,0 +1,100 @@
+import type { Template } from '@mailsmith/core';
+import { createTestDatabase } from '@/test/db';
+import {
+  brandRepo,
+  BUILT_IN_TEMPLATE_IDS,
+  BUILT_IN_THEME_IDS,
+  draftsRepo,
+  seedDatabase,
+  templatesRepo,
+  themesRepo,
+} from '.';
+
+const template = (name: string): Template => ({
+  formatVersion: 1,
+  name,
+  subject: 'Hi',
+  fields: [{ id: 'a', type: 'text' }],
+  body: 'Hello {{a}}',
+});
+
+describe('templatesRepo', () => {
+  it('saves, lists by name, updates and removes', async () => {
+    const db = createTestDatabase();
+    const repo = templatesRepo(db);
+    const b = await repo.save(template('beta'));
+    const a = await repo.save(template('Alpha'));
+    expect((await repo.list()).map((r) => r.template.name)).toEqual(['Alpha', 'beta']);
+
+    const before = await repo.get(a);
+    await repo.save(template('Alpha 2'), { id: a });
+    const after = await repo.get(a);
+    expect(after?.template.name).toBe('Alpha 2');
+    expect(after?.createdAt).toBe(before?.createdAt);
+    expect(after?.builtIn).toBe(false);
+
+    await draftsRepo(db).save(b, { a: 'x' });
+    await repo.remove(b);
+    expect(await repo.get(b)).toBeUndefined();
+    expect(await draftsRepo(db).get(b)).toBeUndefined();
+  });
+
+  it('rejects invalid templates', async () => {
+    const repo = templatesRepo(createTestDatabase());
+    await expect(repo.save({ ...template('x'), name: '' })).rejects.toThrow();
+  });
+
+  it('stores plain data (no class instances)', async () => {
+    const db = createTestDatabase();
+    const id = await templatesRepo(db).save(template('x'));
+    const record = await db.templates.get(id);
+    expect(Object.getPrototypeOf(record?.template)).toBe(Object.prototype);
+  });
+});
+
+describe('brandRepo', () => {
+  it('returns an empty brand by default and validates on save', async () => {
+    const repo = brandRepo(createTestDatabase());
+    expect(await repo.get()).toEqual({});
+    await repo.save({ primary: '#123456' });
+    expect(await repo.get()).toEqual({ primary: '#123456' });
+    await expect(repo.save({ primary: 'blue' })).rejects.toThrow();
+  });
+});
+
+describe('draftsRepo', () => {
+  it('saves and reads values per template', async () => {
+    const repo = draftsRepo(createTestDatabase());
+    expect(await repo.get('t1')).toBeUndefined();
+    await repo.save('t1', { done: ['a'] });
+    expect(await repo.get('t1')).toEqual({ done: ['a'] });
+  });
+});
+
+describe('seedDatabase', () => {
+  it('adds the built-in template and theme once', async () => {
+    const db = createTestDatabase();
+    expect(await seedDatabase(db)).toBe(true);
+    expect(await seedDatabase(db)).toBe(false);
+
+    const templates = await templatesRepo(db).list();
+    expect(templates).toHaveLength(1);
+    expect(templates[0]).toMatchObject({
+      id: BUILT_IN_TEMPLATE_IDS.weeklyReport,
+      builtIn: true,
+      template: { name: 'Weekly client report' },
+    });
+    expect(await themesRepo(db).get(BUILT_IN_THEME_IDS.default)).toMatchObject({
+      builtIn: true,
+      theme: { name: 'Default' },
+    });
+  });
+
+  it('does not bring back a built-in the user deleted', async () => {
+    const db = createTestDatabase();
+    await seedDatabase(db);
+    await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.weeklyReport);
+    await seedDatabase(db);
+    expect(await templatesRepo(db).list()).toEqual([]);
+  });
+});
