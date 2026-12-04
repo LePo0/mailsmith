@@ -8,11 +8,11 @@ See `docs/ROADMAP.md` for the step-by-step plan. Always check which step is in p
 
 ## Core concepts (keep them separate)
 
-| Layer        | What it is                                            | Stored as                  | Shared? |
-|--------------|-------------------------------------------------------|----------------------------|---------|
-| **Template** | Content + fields (no styling)                         | `.md` with YAML frontmatter | yes     |
-| **Theme**    | Email layout (header, sections, footer), uses tokens  | `.theme.md` / HTML + YAML  | yes     |
-| **Brand**    | User's colors, logo, font, signature                  | local only (IndexedDB)     | no      |
+| Layer        | What it is                                           | Stored as                   | Shared? |
+| ------------ | ---------------------------------------------------- | --------------------------- | ------- |
+| **Template** | Content + fields (no styling)                        | `.md` with YAML frontmatter | yes     |
+| **Theme**    | Email layout (header, sections, footer), uses tokens | `.theme.md` / HTML + YAML   | yes     |
+| **Brand**    | User's colors, logo, font, signature                 | local only (IndexedDB)      | no      |
 
 Final email = Template × values × Theme × Brand.
 
@@ -62,10 +62,10 @@ mailsmith/
   ```ts
   interface FieldType<V> {
     type: string;
-    schema: z.ZodType<V>;          // value validation
+    schema: z.ZodType<V>; // value validation
     defaultValue: V;
-    toHtml(value: V): string;      // used by the {{field "id"}} helper
-    toText(value: V): string;      // plain-text version
+    toHtml(value: V): string; // used by the {{field "id"}} helper
+    toText(value: V): string; // plain-text version
   }
   ```
   `core` holds `schema/defaultValue/toHtml/toText`; `apps/web` holds a parallel registry of
@@ -86,11 +86,12 @@ mailsmith/
 ## File formats
 
 Template (`templates/weekly-report.md`):
+
 ```markdown
 ---
 formatVersion: 1
 name: Weekly client report
-subject: "Weekly report {{week}} – {{project}}"
+subject: 'Weekly report {{week}} – {{project}}'
 fields:
   - { id: client, type: text, label: Client name }
   - { id: project, type: text }
@@ -98,6 +99,7 @@ fields:
   - { id: done, type: list, label: Done this week }
   - { id: blockers, type: textarea, optional: true }
 ---
+
 Hello {{client}},
 
 **Done this week**
