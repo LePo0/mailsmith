@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-04
 
 ### Added
 
@@ -45,4 +45,5 @@ First public release.
 - English and French interface.
 - Built-in templates: Weekly client report, Meeting follow-up.
 
+[0.2.0]: https://github.com/LePo0/mailsmith/releases/tag/v0.2.0
 [0.1.0]: https://github.com/LePo0/mailsmith/releases/tag/v0.1.0
