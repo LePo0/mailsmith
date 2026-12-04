@@ -36,7 +36,7 @@ describe('createBackup / readBackup', () => {
       'manifest.json',
       'templates/01-weekly-client-report.md',
       'templates/02-ete-2026-q3.md',
-      'themes/01-default.theme.md',
+      'themes/01-minimal.theme.md',
     ]);
     expect(strFromU8(files['templates/01-weekly-client-report.md']!)).toContain(
       'name: Weekly client report',
@@ -83,6 +83,22 @@ describe('createBackup / readBackup', () => {
         { path: 'templates/02-ete-2026-q3.md', message: 'line 2: name is required' },
         { path: 'brand.json', message: 'contains invalid brand settings' },
       ],
+    });
+  });
+});
+
+describe('readBackup themes', () => {
+  it('applies the theme security checks', () => {
+    const files = unzipSync(createBackup(data));
+    const file = 'themes/01-minimal.theme.md';
+    files[file] = strToU8(
+      strFromU8(files[file]!).replace('</style>', '</style><script>x()</script>'),
+    );
+    const result = readBackup(zipSync(files));
+    expect(result.ok).toBe(false);
+    expect(!result.ok && result.issues[0]).toMatchObject({
+      path: file,
+      message: expect.stringContaining('must not contain <script> tags'),
     });
   });
 });

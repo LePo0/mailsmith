@@ -3,13 +3,14 @@ import type { Theme } from '../format/schemas';
 import { parseTheme } from '../format/theme';
 
 /**
- * Built-in theme, used when no other theme is selected. Table-based and
- * inline-styled after `inlineCss`, for email clients.
+ * Built-in "Minimal" theme, used when no other theme is selected. Table-based and
+ * inline-styled after `inlineCss`, for email clients. Same content as
+ * `themes/minimal.theme.md` (checked by a test).
  */
 export const DEFAULT_THEME_SOURCE = `---
 formatVersion: 1
-name: Default
-description: Clean layout with a colored top border and optional logo.
+name: Minimal
+description: Clean layout with a colored top border and an optional logo.
 tokens:
   primary: { type: color, label: Primary color, default: "#1f2937" }
   accent: { type: color, label: Link color, default: "#2563eb" }
