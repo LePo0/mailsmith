@@ -14,11 +14,11 @@ Each step ends with a "Done when" check. Do them in order; tick boxes as you go.
 
 ## Step 1 — Core: formats
 
-- [ ] Zod schemas: `Template`, `Field`, `Theme`, `Brand`
-- [ ] `parseTemplate(md)` / `serializeTemplate(t)` (frontmatter split + `yaml`)
-- [ ] `formatVersion` check + migration hook (no-op for v1)
-- [ ] Clear error messages for invalid files (field, line if possible)
-- [ ] Fixture: `templates/weekly-report.md`
+- [x] Zod schemas: `Template`, `Field`, `Theme`, `Brand`
+- [x] `parseTemplate(md)` / `serializeTemplate(t)` (frontmatter split + `yaml`)
+- [x] `formatVersion` check + migration hook (no-op for v1)
+- [x] Clear error messages for invalid files (field, line if possible)
+- [x] Fixture: `templates/weekly-report.md`
 
 **Done when:** round-trip test `serialize(parse(md))` is stable; invalid files give readable errors.
 
