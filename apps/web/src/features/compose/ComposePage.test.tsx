@@ -1,0 +1,175 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { routes } from '@/app/routes';
+import {
+  BUILT_IN_TEMPLATE_IDS,
+  DbProvider,
+  draftsRepo,
+  seedDatabase,
+  type MailsmithDb,
+} from '@/db';
+import { createTestDatabase } from '@/test/db';
+import { AUTOSAVE_DELAY_MS } from './useDraftValues';
+
+const templateId = BUILT_IN_TEMPLATE_IDS.weeklyReport;
+const composePath = `/compose/${encodeURIComponent(templateId)}`;
+
+class FakeClipboardItem {
+  constructor(readonly items: Record<string, Blob>) {}
+}
+
+async function setup({ path = composePath, db }: { path?: string; db?: MailsmithDb } = {}) {
+  const user = userEvent.setup();
+  // After userEvent.setup(), which installs its own clipboard stub.
+  const clipboard = {
+    write: vi.fn(async (_items: unknown[]) => {}),
+    writeText: vi.fn(async (_text: string) => {}),
+  };
+  Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+  vi.stubGlobal('ClipboardItem', FakeClipboardItem);
+
+  const database = db ?? createTestDatabase();
+  await seedDatabase(database);
+  const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const view = render(
+    <DbProvider db={database}>
+      <RouterProvider router={router} />
+    </DbProvider>,
+  );
+  return { user, clipboard, db: database, router, view };
+}
+
+async function fillReport(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(await screen.findByLabelText('Client name'), 'ACME & Sons');
+  await user.type(screen.getByLabelText('Project'), 'Website');
+  await user.type(screen.getByLabelText('Week'), '49');
+  await user.type(screen.getByLabelText('Done this week'), 'Homepage{Enter}Contact form');
+}
+
+const previewHtml = () => screen.getByTitle('Email preview').getAttribute('srcdoc') ?? '';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, 'share');
+});
+
+describe('ComposePage', () => {
+  it('generates the form from the template fields', async () => {
+    await setup();
+    expect(await screen.findByLabelText('Client name')).toBeRequired();
+    expect(screen.getByLabelText('Project')).toBeRequired();
+    expect(screen.getByLabelText('Done this week')).toHaveAccessibleDescription(
+      'One item per line.',
+    );
+    expect(screen.getByLabelText(/Blockers/)).not.toBeRequired();
+    expect(screen.getByText('(optional)')).toBeInTheDocument();
+  });
+
+  it('updates the subject and the sanitized preview live', async () => {
+    const { user } = await setup();
+    await fillReport(user);
+    await waitFor(() =>
+      expect(screen.getByTestId('compose-subject')).toHaveTextContent('Weekly report 49 – Website'),
+    );
+    await waitFor(() => expect(previewHtml()).toContain('Hello ACME &amp; Sons,'));
+    expect(previewHtml()).toContain(
+      '<li style="margin: 0 0 4px 0; font-family: Arial, Helvetica, sans-serif;">Contact form</li>',
+    );
+    expect(screen.getByTitle('Email preview')).toHaveAttribute(
+      'sandbox',
+      'allow-same-origin allow-popups',
+    );
+  });
+
+  it('autosaves values and restores them on the next visit', async () => {
+    const db = createTestDatabase();
+    const first = await setup({ db });
+    await first.user.type(await screen.findByLabelText('Client name'), 'ACME');
+    await waitFor(
+      async () => expect(await draftsRepo(db).get(templateId)).toEqual({ client: 'ACME' }),
+      {
+        timeout: AUTOSAVE_DELAY_MS * 5,
+      },
+    );
+    first.view.unmount();
+
+    await setup({ db });
+    expect(await screen.findByLabelText('Client name')).toHaveValue('ACME');
+  });
+
+  it('does not copy while required fields are empty, and points to them', async () => {
+    const { user, clipboard } = await setup();
+    await screen.findByLabelText('Client name');
+    const [copy] = screen.getAllByRole('button', { name: 'Copy' });
+    await user.click(copy!);
+
+    expect(clipboard.write).not.toHaveBeenCalled();
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Fill in the required fields first.',
+    );
+    expect(screen.getByLabelText('Client name')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Client name')).toHaveFocus();
+    expect(screen.getAllByText('Required')).toHaveLength(4);
+  });
+
+  it('copies the email as rich HTML plus plain text', async () => {
+    const { user, clipboard } = await setup();
+    await fillReport(user);
+    const [copy] = screen.getAllByRole('button', { name: 'Copy' });
+    await user.click(copy!);
+
+    expect(clipboard.write).toHaveBeenCalledOnce();
+    const item = clipboard.write.mock.calls[0]![0][0] as FakeClipboardItem;
+    const html = await item.items['text/html']!.text();
+    const text = await item.items['text/plain']!.text();
+    expect(html).toContain('border-top: 4px solid #1f2937');
+    expect(html).not.toContain('<style');
+    expect(text).toBe('Hello ACME & Sons,\n\nDone this week\n\n- Homepage\n- Contact form');
+    expect(await screen.findByRole('status')).toHaveTextContent('Email copied.');
+  });
+
+  it('copies the subject', async () => {
+    const { user, clipboard } = await setup();
+    await fillReport(user);
+    await user.click(screen.getByRole('button', { name: 'Copy subject' }));
+    expect(clipboard.writeText).toHaveBeenCalledWith('Weekly report 49 – Website');
+  });
+
+  it('offers Share in the mobile action bar when the browser supports it', async () => {
+    const share = vi.fn(async (_data: ShareData) => {});
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const { user } = await setup();
+    await fillReport(user);
+    const [shareButton] = screen.getAllByRole('button', { name: 'Share' });
+    await user.click(shareButton!);
+    expect(share).toHaveBeenCalledWith({
+      title: 'Weekly report 49 – Website',
+      text: expect.stringContaining('- Contact form'),
+    });
+  });
+
+  it('falls back to "Copy text" in the action bar without Share', async () => {
+    await setup();
+    await screen.findByLabelText('Client name');
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Copy text' }).length).toBeGreaterThan(0);
+  });
+
+  it('clears the fields and the draft', async () => {
+    vi.stubGlobal('confirm', () => true);
+    const { user, db } = await setup();
+    await user.type(await screen.findByLabelText('Client name'), 'ACME');
+    await user.click(screen.getByRole('button', { name: 'Clear fields' }));
+    expect(screen.getByLabelText('Client name')).toHaveValue('');
+    expect(await draftsRepo(db).get(templateId)).toBeUndefined();
+  });
+
+  it('lets the user pick a template when none is selected', async () => {
+    const { user, router } = await setup({ path: '/compose' });
+    const list = await screen.findByRole('list');
+    await user.click(within(list).getByRole('link', { name: /Weekly client report/ }));
+    expect(router.state.location.pathname).toBe(composePath);
+  });
+});

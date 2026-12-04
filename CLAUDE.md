@@ -46,7 +46,9 @@ mailsmith/
 │  ├─ render/      # pipeline: fill → markdown → theme → inline → sanitize
 │  └─ index.ts     # public API only
 ├─ apps/web/src/
+│  ├─ app/         # layout, routes, navigation
 │  ├─ features/    # library, compose, editor, brand, themes
+│  ├─ fields/      # React field editors, keyed by core field type
 │  ├─ components/ui/  # shadcn components
 │  ├─ db/          # Dexie schema + repositories
 │  └─ i18n/        # fr.json, en.json
@@ -99,6 +101,10 @@ mailsmith/
   once per seed version; a deleted built-in is not re-added.
 - **i18n:** keys are typed from `en.json` (`t('nav.libary')` fails to compile); a test checks
   that `fr.json` and `en.json` have the same keys.
+- **Compose output:** `features/compose/output.ts` wraps clipboard, share and `mailto:` behind an
+  injectable `OutputEnv` (tested without a browser). Copy is blocked until required fields are
+  filled; the preview renders in `partial` mode. Compose is a lazy route so the render pipeline
+  stays out of the main bundle.
 - **Tests:** `fake-indexeddb` provides IndexedDB in Vitest; use `createTestDatabase()` for a
   fresh database per test.
 

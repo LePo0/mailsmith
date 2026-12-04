@@ -1,6 +1,5 @@
 import type { RouteObject } from 'react-router';
 import { BrandPage } from '@/features/brand/BrandPage';
-import { ComposePage } from '@/features/compose/ComposePage';
 import { EditorPage } from '@/features/editor/EditorPage';
 import { LibraryPage } from '@/features/library/LibraryPage';
 import { ThemesPage } from '@/features/themes/ThemesPage';
@@ -13,7 +12,13 @@ export const routes: RouteObject[] = [
     element: <AppLayout />,
     children: [
       { index: true, element: <LibraryPage /> },
-      { path: 'compose/:templateId?', element: <ComposePage /> },
+      {
+        path: 'compose/:templateId?',
+        // Lazy: keeps the render pipeline (Handlebars, marked, juice, DOMPurify) out of the main bundle.
+        lazy: async () => ({
+          Component: (await import('@/features/compose/ComposePage')).ComposePage,
+        }),
+      },
       { path: 'editor/:templateId?', element: <EditorPage /> },
       { path: 'brand', element: <BrandPage /> },
       { path: 'themes', element: <ThemesPage /> },
