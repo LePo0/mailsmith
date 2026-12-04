@@ -1,6 +1,7 @@
 # CLAUDE.md — mailsmith
 
-Open-source, local-first web app (installable PWA) to generate emails from reusable templates.
+Open-source, local-first web app (installable PWA on desktop and phones, no native app) to generate
+emails from reusable templates.
 A user picks a template, fills a generated form, gets a branded email preview, and copies it
 as rich HTML into Outlook / Gmail. Templates and themes are plain files the community can share.
 
@@ -82,6 +83,24 @@ mailsmith/
 - **Email-client constraints** for themes: table-based layout, inline styles (juice),
   web-safe fonts with fallbacks, logo as public URL preferred (data URIs get stripped by Gmail on paste).
 - `core` public API is exported only from `packages/core/src/index.ts`.
+
+### Mobile
+
+The app must be usable on phones as an installed PWA (Android Chrome install,
+iOS Safari "Add to Home Screen").
+
+- **Compose flow is mobile-first** (pick template → form → preview → copy/share).
+  Template and theme editors are desktop-first; they only need to stay usable on mobile.
+- **Tailwind:** write the mobile layout first, add `md:` breakpoints for desktop.
+- **Touch targets ≥ 44px**; the primary action (Copy / Share) sits in a sticky bottom bar on mobile.
+- **Color picker:** native `<input type="color">`, no library.
+- **Output on mobile:** rich HTML paste into the Gmail / Outlook mobile apps is unreliable.
+  Provide fallbacks: `navigator.share` (text), `mailto:` (text), copy plain text.
+  Rich HTML copy remains the primary path on desktop.
+- **Storage:** call `navigator.storage.persist()` on first launch. iOS Safari may evict IndexedDB
+  after 7 days without use if the app is not installed — show a hint suggesting installation.
+- **Data is local per device:** phone ↔ desktop transfer goes through export/import
+  (file, later QR code). No sync in MVP.
 
 ## File formats
 
