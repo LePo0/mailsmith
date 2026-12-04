@@ -9,7 +9,8 @@
     "compose": "Compose",
     "editor": "Editor",
     "brand": "Brand",
-    "themes": "Themes"
+    "themes": "Themes",
+    "skipToContent": "Skip to content"
   },
   "language": {
     "label": "Language",
@@ -38,7 +39,8 @@
     "export": "Export .md",
     "exportOne": "Export {{name}} as .md",
     "edit": "Edit",
-    "editOne": "Edit {{name}}"
+    "editOne": "Edit {{name}}",
+    "emptyText": "Create a template, or import a .md file shared by someone else."
   },
   "compose": {
     "title": "Compose",
@@ -153,7 +155,8 @@
     "use": "Use",
     "useOne": "Use {{name}}",
     "selected": "Selected",
-    "previewOf": "Preview: {{name}}"
+    "previewOf": "Preview: {{name}}",
+    "emptyText": "Emails use the built-in minimal layout. Import a .theme.md file to add another one."
   },
   "notFound": {
     "title": "Page not found"
@@ -170,5 +173,23 @@
     "restored_other": "Backup restored ({{count}} templates).",
     "restoreFailed": "This backup could not be restored.",
     "invalid": "This file is not a valid backup:"
+  },
+  "install": {
+    "label": "Install the app",
+    "title": "Install mailsmith",
+    "text": "Open it from your home screen or dock, and use it offline.",
+    "iosSteps": "Tap Share, then “Add to Home Screen”. Once installed, it works offline and Safari will not clear your templates after a week without use.",
+    "button": "Install",
+    "dismiss": "Hide this suggestion"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "This page could not be shown. Your data is safe on this device.",
+    "reload": "Reload the app"
+  },
+  "shortcuts": {
+    "copy": "Copy ({{keys}})",
+    "copyText": "Copy text ({{keys}})",
+    "save": "Save ({{keys}})"
   }
 }

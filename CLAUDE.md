@@ -122,6 +122,24 @@ mailsmith/
   validated with `validateTemplate` + `checkFieldTypes`; preview uses sample values in `partial`
   mode. Editor is a lazy route (CodeMirror). In tests, mock `features/editor/CodeEditor` with a
   textarea (CodeMirror needs layout APIs jsdom lacks).
+- **PWA:** `vite-plugin-pwa` (generateSW, `autoUpdate`) precaches the whole build, lazy pages
+  included, so the app works offline. `base: './'` (relative URLs) so one build works at a domain
+  root or under a sub-path. Icons come from `apps/web/scripts/generate-icons.mjs` (`pnpm -F web
+icons`). Install: `lib/install.ts` keeps `beforeinstallprompt` for an Install button; iOS gets
+  Share → "Add to Home Screen" steps (`InstallBanner`).
+- **Startup:** the seed module (and the yaml parser) is imported only when `needsSeed(db)` says
+  so; `seedDatabase` is imported from `@/db/seed`, not the `@/db` barrel. Pages pass core's
+  `DEFAULT_THEME` to `useThemes(db, DEFAULT_THEME)` for the same reason.
+- **Errors and empty states:** a pathless route with `errorElement: <RouteError />` keeps the
+  navigation when a page fails. Empty lists use `EmptyState` (what is missing + next action).
+- **Keyboard:** `hooks/useShortcut.ts` (Ctrl/⌘+Enter copy, Ctrl/⌘+Shift+Enter copy text,
+  Ctrl/⌘+S save in the editor); buttons expose `aria-keyshortcuts` and a title with the keys.
+- **A11y:** focus moves to the page `h1` after navigation; skip link to `#main`; an accessible
+  name must contain the visible label (axe `label-content-name-mismatch`).
+- **E2E:** Playwright in `apps/web/e2e` against the production build (`vite preview`), projects
+  `desktop` and `mobile` (Pixel 7), Chromium only: compose → clipboard, drafts, offline,
+  manifest, and axe WCAG 2.1 A/AA on every page (the email preview iframe is excluded: it is
+  user content). `@playwright/test` is pinned to the Playwright version of the dev container.
 - **Tests:** `fake-indexeddb` provides IndexedDB in Vitest; use `createTestDatabase()` for a
   fresh database per test.
 
@@ -228,6 +246,7 @@ pnpm test           # all Vitest suites
 pnpm -F core test   # core only
 pnpm lint
 pnpm build
+pnpm -F web test:e2e   # build + Playwright E2E (desktop + mobile)
 ```
 
 ## Conventions

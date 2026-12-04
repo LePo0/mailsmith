@@ -2,7 +2,8 @@ import { render } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { routes } from '@/app/routes';
-import { DbProvider, seedDatabase, type MailsmithDb } from '@/db';
+import { DbProvider, type MailsmithDb } from '@/db';
+import { seedDatabase } from '@/db/seed';
 import { createTestDatabase } from './db';
 
 /** Renders the whole app (real routes) on a fresh seeded database. */

@@ -1,5 +1,7 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
+import { InstallBanner } from '@/components/InstallBanner';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NAV_ITEMS } from './navigation';
@@ -10,8 +12,35 @@ import { NAV_ITEMS } from './navigation';
  */
 export function AppLayout() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const firstRender = useRef(true);
+
+  // After in-app navigation, move focus to the new page's heading so screen
+  // readers announce it (the initial load keeps the browser's default focus).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const heading = main.current?.querySelector<HTMLElement>('h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, [pathname]);
+
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
+      <a
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault(); // Hash routing: do not navigate, just move focus.
+          main.current?.focus();
+        }}
+        className="sr-only z-50 rounded-md bg-background px-4 py-2 shadow focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        {t('nav.skipToContent')}
+      </a>
       <header className="flex h-14 items-center justify-between border-b px-4 md:hidden">
         <span className="font-semibold">{t('app.name')}</span>
         <LanguageSwitcher />
@@ -44,7 +73,13 @@ export function AppLayout() {
       </aside>
 
       {/* Bottom padding keeps content clear of the fixed mobile nav. */}
-      <main className="flex-1 px-4 pt-6 pb-28 md:px-8 md:pb-8">
+      <main
+        ref={main}
+        id="main"
+        tabIndex={-1}
+        className="flex-1 px-4 pt-6 pb-28 outline-none md:px-8 md:pb-8"
+      >
+        <InstallBanner />
         <Outlet />
       </main>
 

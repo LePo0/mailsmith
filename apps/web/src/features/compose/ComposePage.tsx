@@ -5,15 +5,17 @@ import {
   type RenderedEmail,
   type Template,
   type Values,
+  DEFAULT_THEME,
 } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Copy, Mail, RotateCcw, Share2, Type } from 'lucide-react';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
 import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
+import { ariaShortcut, SHORTCUTS, shortcutLabel, useShortcut } from '@/hooks/useShortcut';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
 import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
@@ -60,7 +62,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const { t } = useTranslation();
   const db = useDb();
   const { values, setValue, reset } = useDraftValues(db, templateId);
-  const themeSelection = useThemes(db);
+  const themeSelection = useThemes(db, DEFAULT_THEME);
   const { theme } = themeSelection;
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const [showErrors, setShowErrors] = useState(false);
@@ -81,6 +83,12 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
     if (result.ok) return {};
     return Object.fromEntries(result.issues.map((issue) => [issue.path, t('compose.required')]));
   }, [showErrors, values, template, t]);
+
+  // Shortcuts press the toolbar buttons: same code path as a click.
+  const copyButton = useRef<HTMLButtonElement>(null);
+  const copyTextButton = useRef<HTMLButtonElement>(null);
+  useShortcut(SHORTCUTS.copy, () => copyButton.current?.click());
+  useShortcut(SHORTCUTS.copyText, () => copyTextButton.current?.click());
 
   if (!values || !brand) return <p className="text-muted-foreground">{t('common.loading')}</p>;
 
@@ -172,11 +180,22 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
 
           {/* Desktop toolbar; on mobile the main actions live in the bottom bar. */}
           <div className="hidden flex-wrap gap-2 md:flex">
-            <Button onClick={() => void handleCopy()}>
+            <Button
+              ref={copyButton}
+              onClick={() => void handleCopy()}
+              title={t('shortcuts.copy', { keys: shortcutLabel(SHORTCUTS.copy) })}
+              aria-keyshortcuts={ariaShortcut(SHORTCUTS.copy)}
+            >
               <Copy aria-hidden />
               {t('compose.copy')}
             </Button>
-            <Button variant="outline" onClick={() => void handleCopyText()}>
+            <Button
+              ref={copyTextButton}
+              variant="outline"
+              onClick={() => void handleCopyText()}
+              title={t('shortcuts.copyText', { keys: shortcutLabel(SHORTCUTS.copyText) })}
+              aria-keyshortcuts={ariaShortcut(SHORTCUTS.copyText)}
+            >
               <Type aria-hidden />
               {t('compose.copyText')}
             </Button>

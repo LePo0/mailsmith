@@ -5,10 +5,10 @@ import {
   BUILT_IN_TEMPLATE_IDS,
   BUILT_IN_THEME_IDS,
   draftsRepo,
-  seedDatabase,
   templatesRepo,
   themesRepo,
 } from '.';
+import { seedDatabase } from './seed';
 
 const template = (name: string): Template => ({
   formatVersion: 1,

@@ -81,12 +81,12 @@ documented in `docs/mobile-paste-results.md`.
 
 ## Step 7 — PWA + polish
 
-- [ ] vite-plugin-pwa: manifest, icons, offline cache
-- [ ] Empty states, error states, keyboard shortcuts for copy
-- [ ] Basic a11y pass (labels, focus, contrast)
-- [ ] Playwright E2E: compose → copy, also run with a mobile viewport
+- [x] vite-plugin-pwa: manifest, icons, offline cache
+- [x] Empty states, error states, keyboard shortcuts for copy
+- [x] Basic a11y pass (labels, focus, contrast)
+- [x] Playwright E2E: compose → copy, also run with a mobile viewport
 - [ ] Install prompts tested on Android Chrome and iOS Safari
-- [ ] "Install the app" hint on iOS (Add to Home Screen)
+- [x] "Install the app" hint on iOS (Add to Home Screen)
 
 **Done when:** app installs on desktop, Android and iOS, works offline, E2E passes in CI (desktop + mobile viewport).
 

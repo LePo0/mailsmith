@@ -1,7 +1,9 @@
+import { DEFAULT_THEME } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Download, FileUp, Trash2 } from 'lucide-react';
+import { Check, Download, FileUp, LayoutTemplate, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EmptyState } from '@/components/EmptyState';
 import { FilePickerButton } from '@/components/FilePickerButton';
 import { IssueList } from '@/components/IssueList';
 import { PageHeader } from '@/components/PageHeader';
@@ -18,7 +20,7 @@ import { ThemePreview } from './ThemePreview';
 export function ThemesPage() {
   const { t } = useTranslation();
   const db = useDb();
-  const selection = useThemes(db);
+  const selection = useThemes(db, DEFAULT_THEME);
   const { themes, selectedId, select } = selection;
   const brand = useLiveQuery(() => brandRepo(db).get(), [db]);
   const { toast, notify, clear } = useToast();
@@ -66,7 +68,7 @@ export function ThemesPage() {
       {themes === undefined ? (
         <p className="text-muted-foreground">{t('common.loading')}</p>
       ) : themes.length === 0 ? (
-        <p className="text-muted-foreground">{t('themes.empty')}</p>
+        <EmptyState icon={LayoutTemplate} title={t('themes.empty')} text={t('themes.emptyText')} />
       ) : (
         <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
           <ul className="flex flex-col gap-4">
@@ -74,7 +76,10 @@ export function ThemesPage() {
               const selected = id === selectedId;
               return (
                 <li key={id}>
-                  <Card className={selected ? 'border-primary' : undefined}>
+                  <Card
+                    className={selected ? 'border-primary' : undefined}
+                    aria-current={selected ? 'true' : undefined}
+                  >
                     <CardHeader>
                       <CardTitle>{theme.name}</CardTitle>
                       {theme.description && <CardDescription>{theme.description}</CardDescription>}
@@ -102,16 +107,19 @@ export function ThemesPage() {
                         >
                           <Trash2 aria-hidden />
                         </Button>
-                        <Button
-                          size="sm"
-                          variant={selected ? 'secondary' : 'default'}
-                          aria-pressed={selected}
-                          aria-label={t('themes.useOne', { name: theme.name })}
-                          onClick={() => void select(id)}
-                        >
-                          {selected && <Check aria-hidden />}
-                          {selected ? t('themes.selected') : t('themes.use')}
-                        </Button>
+                        {selected ? (
+                          <Badge className="h-11 gap-1 px-3 md:h-8">
+                            <Check aria-hidden className="size-4" />
+                            {t('themes.selected')}
+                          </Badge>
+                        ) : (
+                          <Button size="sm" onClick={() => void select(id)}>
+                            <span aria-hidden>{t('themes.use')}</span>
+                            <span className="sr-only">
+                              {t('themes.useOne', { name: theme.name })}
+                            </span>
+                          </Button>
+                        )}
                       </div>
                     </CardFooter>
                   </Card>

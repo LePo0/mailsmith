@@ -26,10 +26,8 @@ describe('Themes page', () => {
     expect(await screen.findByRole('heading', { name: 'Preview: Minimal' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Use Header banner' }));
     expect(await screen.findByRole('heading', { name: 'Preview: Header banner' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Use Header banner' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.queryByRole('button', { name: 'Use Header banner' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Use Minimal' })).toBeInTheDocument();
     expect(await preferencesRepo(db).getThemeId()).toBe(BUILT_IN_THEME_IDS.headerBanner);
   });
 
