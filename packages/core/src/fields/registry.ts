@@ -2,6 +2,7 @@ import type { Field } from '../format/schemas';
 import { dateField } from './date';
 import { listField } from './list';
 import { numberField } from './number';
+import { repeatField } from './repeat';
 import { selectField } from './select';
 import { textField } from './text';
 import { textareaField } from './textarea';
@@ -19,6 +20,7 @@ export const fieldTypes: Readonly<Record<string, FieldType<any>>> = {
   [dateField.type]: dateField,
   [numberField.type]: numberField,
   [selectField.type]: selectField,
+  [repeatField.type]: repeatField,
 };
 
 export function getFieldType(type: string): FieldType<unknown> | undefined {
@@ -38,10 +40,21 @@ export function checkFieldTypes(template: {
     if (field.options !== undefined && !fieldType.usesOptions) {
       return [{ path: `${path}.options`, message: `is not used by ${field.type} fields` }];
     }
-    return (fieldType.checkField?.(field) ?? []).map((issue) => ({
+    if (field.fields !== undefined && !fieldType.usesFields) {
+      return [{ path: `${path}.fields`, message: `is not used by ${field.type} fields` }];
+    }
+    const own = (fieldType.checkField?.(field) ?? []).map((issue) => ({
       path: `${path}.${issue.path}`,
       message: issue.message,
     }));
+    // Sub-fields of a repeat field get the same checks.
+    const nested = field.fields
+      ? checkFieldTypes({ fields: field.fields }).map((issue) => ({
+          path: `${path}.${issue.path}`,
+          message: issue.message,
+        }))
+      : [];
+    return own.length > 0 ? own : nested;
   });
 }
 

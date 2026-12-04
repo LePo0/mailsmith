@@ -11,7 +11,9 @@ describe('App shell', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Meeting follow-up' })).toBeInTheDocument();
     expect(screen.getAllByText('6 fields')).toHaveLength(2);
-    expect(screen.getAllByText('Built-in')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Project status' })).toBeInTheDocument();
+    expect(screen.getByText('4 fields')).toBeInTheDocument();
+    expect(screen.getAllByText('Built-in')).toHaveLength(3);
   });
 
   it('switches between English and French', async () => {

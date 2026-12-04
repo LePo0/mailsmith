@@ -2,7 +2,7 @@ import Handlebars from 'handlebars';
 import { getFieldType } from '../fields';
 import { escapeHtml } from '../fields/escape';
 import type { FormatIssue, ParseResult } from '../format/issues';
-import { DEFAULT_LOCALE, type Template } from '../format/schemas';
+import { DEFAULT_LOCALE, type Field, type Template } from '../format/schemas';
 import type { Values } from './values';
 
 /**
@@ -41,6 +41,12 @@ const ESCAPERS: Record<FillMode | 'subject', Escaper> = {
 
 function escapeValue(value: unknown, escape: Escaper): unknown {
   if (typeof value === 'string') return escape(value);
+  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+    // Items of a repeat field.
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, escapeValue(item, escape)]),
+    );
+  }
   // Blank list items are ignored everywhere, so `{{#if list}}` is false for a list of blanks.
   if (Array.isArray(value)) {
     return value
@@ -96,16 +102,18 @@ function run(
   const mode: FillMode = target === 'html' ? 'html' : 'text';
   const fields = new Map(template.fields.map((field) => [field.id, field]));
   const locale = template.locale ?? DEFAULT_LOCALE;
-  // `{{id}}` uses the type's display text when it has one (dates, numbers).
-  const display = (id: string, value: unknown): unknown => {
-    const field = fields.get(id);
-    const fieldType = field && getFieldType(field.type);
-    return fieldType?.format ? fieldType.format(value, { field: field!, locale }) : value;
+  // `{{id}}` uses the type's display text when it has one (dates, numbers, repeat items).
+  const display = (field: Field, value: unknown): unknown => {
+    const fieldType = getFieldType(field.type);
+    const fieldContext = { field, locale };
+    if (fieldType?.format) return fieldType.format(value, fieldContext);
+    if (fieldType?.contextValue) return fieldType.contextValue(value, fieldContext, display);
+    return value;
   };
   const context = Object.fromEntries(
     Object.entries(values).map(([id, value]) => [
       id,
-      escapeValue(display(id, value), ESCAPERS[target]),
+      escapeValue(fields.has(id) ? display(fields.get(id)!, value) : value, ESCAPERS[target]),
     ]),
   );
   const helpers = {

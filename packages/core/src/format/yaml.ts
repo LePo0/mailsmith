@@ -1,4 +1,13 @@
-import { Document, LineCounter, Scalar, isCollection, isPair, parseDocument, visit } from 'yaml';
+import {
+  Document,
+  LineCounter,
+  Scalar,
+  isCollection,
+  isMap,
+  isPair,
+  parseDocument,
+  visit,
+} from 'yaml';
 import type { Node } from 'yaml';
 import type { z } from 'zod';
 import { normalizeSource, splitFrontmatter } from './frontmatter';
@@ -70,20 +79,24 @@ export function parseFrontmatterFile<S extends z.ZodType<RawData>>(
 /**
  * Serializes frontmatter data to YAML. Keys keep insertion order.
  * Items of the sequences/mappings at `flowPaths` are written in compact flow style,
- * e.g. `- { id: client, type: text }`.
+ * e.g. `- { id: client, type: text }`. An item with its own `fields` (a repeat field)
+ * stays in block style, with its sub-fields in flow style, so lines stay short.
  * Strings containing Handlebars (`{{`) are always double-quoted: unquoted, a value
  * starting with `{{` would be read back as a YAML mapping.
  */
 export function stringifyYaml(data: RawData, flowPaths: readonly string[] = []): string {
   const doc = new Document(data);
-  for (const key of flowPaths) {
-    const collection = doc.get(key, true);
-    if (!isCollection(collection)) continue;
+  const flowItems = (collection: unknown) => {
+    if (!isCollection(collection)) return;
     for (const item of collection.items) {
       const node: unknown = isPair(item) ? item.value : item;
-      if (isCollection(node)) node.flow = true;
+      if (!isCollection(node)) continue;
+      const nested: unknown = isMap(node) ? node.get('fields', true) : undefined;
+      if (nested) flowItems(nested);
+      else node.flow = true;
     }
-  }
+  };
+  for (const key of flowPaths) flowItems(doc.get(key, true));
   visit(doc, {
     Scalar(_key, node) {
       if (typeof node.value === 'string' && node.value.includes('{{')) {

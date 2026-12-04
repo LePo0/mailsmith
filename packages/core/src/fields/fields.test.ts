@@ -15,6 +15,7 @@ describe('field registry', () => {
       'date',
       'list',
       'number',
+      'repeat',
       'select',
       'text',
       'textarea',
@@ -28,7 +29,7 @@ describe('field registry', () => {
 
   it.each(Object.values(fieldTypes))('$type: default value is valid and empty', (fieldType) => {
     expect(fieldType.schema.safeParse(fieldType.defaultValue).success).toBe(true);
-    expect(fieldType.isEmpty(fieldType.defaultValue)).toBe(true);
+    expect(fieldType.isEmpty(fieldType.defaultValue, en().field)).toBe(true);
   });
 });
 
@@ -41,8 +42,8 @@ describe('text', () => {
     expect(text.toText('<b>x</b>', en())).toBe('<b>x</b>');
   });
   it('treats whitespace as empty', () => {
-    expect(text.isEmpty('  ')).toBe(true);
-    expect(text.isEmpty('a')).toBe(false);
+    expect(text.isEmpty('  ', en().field)).toBe(true);
+    expect(text.isEmpty('a', en().field)).toBe(false);
   });
 });
 
@@ -64,7 +65,7 @@ describe('list', () => {
   });
   it('renders nothing for an empty list', () => {
     expect(list.toHtml(['', '  '], en())).toBe('');
-    expect(list.isEmpty(['', '  '])).toBe(true);
+    expect(list.isEmpty(['', '  '], en().field)).toBe(true);
   });
   it('is a block field', () => {
     expect(list.block).toBe(true);
@@ -101,7 +102,7 @@ describe('number', () => {
     expect(number.format!(1234.5, fr())).toBe('1 234,5');
     expect(number.format!(0, en())).toBe('0');
     expect(number.format!(null, en())).toBe('');
-    expect(number.isEmpty(0)).toBe(false);
+    expect(number.isEmpty(0, en().field)).toBe(false);
   });
 });
 
@@ -155,5 +156,69 @@ describe('coerceValue', () => {
     expect(coerceValue(list, 'a')).toEqual([]);
     expect(coerceValue(list, undefined)).toEqual([]);
     expect(coerceValue({ id: 'n', type: 'number' }, '12')).toBeNull();
+  });
+});
+
+describe('repeat', () => {
+  const repeat = fieldTypes.repeat!;
+  const field: Field = {
+    id: 'projects',
+    type: 'repeat',
+    fields: [
+      { id: 'name', type: 'text' },
+      { id: 'due', type: 'date', optional: true },
+      { id: 'tasks', type: 'list', optional: true },
+    ],
+  };
+  const items = [
+    { name: 'Website <v2>', due: '2026-12-04', tasks: ['Design', 'Build'] },
+    { name: '', due: '', tasks: [''] },
+    { name: 'App', due: '', tasks: [] },
+  ];
+
+  it('ignores blank items', () => {
+    expect(repeat.isEmpty([{ name: ' ', due: '', tasks: [] }], field)).toBe(true);
+    expect(repeat.isEmpty(items, field)).toBe(false);
+  });
+
+  it('renders one escaped line per filled item', () => {
+    expect(repeat.toHtml(items, en(field))).toBe(
+      '<ul>\n<li>Website &lt;v2&gt; – December 4, 2026 – Design, Build</li>\n<li>App</li>\n</ul>',
+    );
+    expect(repeat.toText(items, en(field))).toBe(
+      '- Website <v2> – December 4, 2026 – Design, Build\n- App',
+    );
+  });
+
+  it('normalizes items: every sub-field gets a valid value', () => {
+    expect(coerceValue(field, [{ name: 'A', due: 'soon', extra: 1 }])).toEqual([
+      { name: 'A', due: '', tasks: [] },
+    ]);
+    expect(coerceValue(field, 'nope')).toEqual([]);
+  });
+
+  it('reports required sub-fields of filled items', () => {
+    expect(repeat.checkValue!([{ name: '', due: '2026-01-01', tasks: [] }], field)).toEqual([
+      { path: '[0].name', message: 'is required' },
+    ]);
+  });
+
+  it('checks its definition', () => {
+    expect(
+      checkFieldTypes({
+        fields: [
+          { id: 'a', type: 'repeat' },
+          { id: 'b', type: 'repeat', fields: [{ id: 'x', type: 'repeat', fields: [] }] },
+          { id: 'c', type: 'repeat', fields: [{ id: 'x', type: 'color' }] },
+          { id: 'd', type: 'text', fields: [{ id: 'x', type: 'text' }] },
+          field,
+        ],
+      }),
+    ).toEqual([
+      { path: 'fields[0].fields', message: 'is required for a repeat field' },
+      { path: 'fields[1].fields[0].type', message: 'repeat fields cannot be nested' },
+      { path: 'fields[2].fields[0].type', message: '"color" is not a known field type' },
+      { path: 'fields[3].fields', message: 'is not used by text fields' },
+    ]);
   });
 });

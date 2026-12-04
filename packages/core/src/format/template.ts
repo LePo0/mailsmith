@@ -27,6 +27,7 @@ function serializeField(field: Field): Record<string, unknown> {
     ...(field.label !== undefined && { label: field.label }),
     ...(field.optional !== undefined && { optional: field.optional }),
     ...(field.options !== undefined && { options: field.options }),
+    ...(field.fields !== undefined && { fields: field.fields.map(serializeField) }),
   };
 }
 

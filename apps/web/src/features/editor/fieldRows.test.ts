@@ -54,6 +54,48 @@ describe('field rows', () => {
     ).toEqual({ d: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), n: 1234.5, s: 'Low' });
   });
 
+  it('builds sample items for repeat fields', () => {
+    expect(
+      sampleValues({
+        fields: [
+          {
+            id: 'projects',
+            type: 'repeat',
+            fields: [
+              { id: 'name', type: 'text', label: 'Name' },
+              { id: 'tasks', type: 'list' },
+            ],
+          },
+        ],
+      }),
+    ).toEqual({
+      projects: [
+        { name: '[Name]', tasks: ['Item 1', 'Item 2'] },
+        { name: '[Name]', tasks: ['Item 1', 'Item 2'] },
+      ],
+    });
+  });
+
+  it('cleans sub-fields of repeat fields only', () => {
+    expect(
+      cleanField({
+        id: 'r',
+        type: 'repeat',
+        label: ' ',
+        fields: [{ id: 'a', type: 'text', label: '', optional: false }],
+      }),
+    ).toEqual({ id: 'r', type: 'repeat', fields: [{ id: 'a', type: 'text' }] });
+    expect(cleanField({ id: 'r', type: 'repeat' })).toEqual({
+      id: 'r',
+      type: 'repeat',
+      fields: [],
+    });
+    expect(cleanField({ id: 't', type: 'text', fields: [{ id: 'a', type: 'text' }] })).toEqual({
+      id: 't',
+      type: 'text',
+    });
+  });
+
   it('keeps trimmed, non-blank options for select fields only', () => {
     expect(cleanField({ id: 's', type: 'select', options: [' Low ', '', 'High', '  '] })).toEqual({
       id: 's',

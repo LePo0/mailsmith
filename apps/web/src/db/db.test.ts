@@ -115,6 +115,7 @@ describe('seedDatabase', () => {
     const templates = await templatesRepo(db).list();
     expect(templates.map((r) => [r.id, r.builtIn, r.template.name])).toEqual([
       [BUILT_IN_TEMPLATE_IDS.meetingFollowUp, true, 'Meeting follow-up'],
+      [BUILT_IN_TEMPLATE_IDS.projectStatus, true, 'Project status'],
       [BUILT_IN_TEMPLATE_IDS.weeklyReport, true, 'Weekly client report'],
     ]);
     expect((await themesRepo(db).list()).map((r) => [r.id, r.builtIn, r.theme.name])).toEqual([
@@ -144,6 +145,7 @@ describe('seedDatabase', () => {
     await seedDatabase(db);
     expect((await templatesRepo(db).list()).map((r) => r.id)).toEqual([
       BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
+      BUILT_IN_TEMPLATE_IDS.projectStatus,
     ]);
   });
 
@@ -154,9 +156,10 @@ describe('seedDatabase', () => {
     await templatesRepo(db).remove(BUILT_IN_TEMPLATE_IDS.meetingFollowUp);
     await db.meta.put({ key: 'seedVersion', value: 2 });
     await seedDatabase(db);
-    // Seed 3 introduced the meeting template: it comes back, the older one does not.
+    // Seeds 3 and 5 introduced these templates: they come back, the older one does not.
     expect((await templatesRepo(db).list()).map((r) => r.id)).toEqual([
       BUILT_IN_TEMPLATE_IDS.meetingFollowUp,
+      BUILT_IN_TEMPLATE_IDS.projectStatus,
     ]);
   });
 

@@ -268,4 +268,41 @@ describe('ComposePage brand picker', () => {
     expect(previewHtml()).toContain('#00bb00');
     expect(await preferencesRepo(db).getBrandId()).not.toBe('default');
   });
+
+  it('fills repeatable sections item by item', async () => {
+    const { user, clipboard } = await setup({
+      path: `/compose/${encodeURIComponent(BUILT_IN_TEMPLATE_IDS.projectStatus)}`,
+    });
+    await user.type(await screen.findByLabelText('Recipient name'), 'Ada');
+    await user.type(screen.getByLabelText('Period'), 'week 49');
+    const first = screen.getByRole('group', { name: 'Projects 1' });
+    await user.type(within(first).getByLabelText('Project'), 'Website');
+
+    // A started item with required sub-fields left empty blocks the copy.
+    const [copy] = screen.getAllByRole('button', { name: 'Copy' });
+    await user.click(copy!);
+    expect(clipboard.write).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText('Fill in the required fields of each item.'),
+    ).toBeInTheDocument();
+    expect(within(first).getByLabelText('Status')).toHaveAttribute('aria-invalid', 'true');
+
+    await user.selectOptions(within(first).getByLabelText('Status'), 'On track');
+    await user.type(within(first).getByLabelText('Progress'), 'Homepage live');
+    await user.click(screen.getByRole('button', { name: 'Add to Projects' }));
+    const second = screen.getByRole('group', { name: 'Projects 2' });
+    await user.type(within(second).getByLabelText('Project'), 'App <beta>');
+    await user.selectOptions(within(second).getByLabelText('Status'), 'Late');
+    await user.type(within(second).getByLabelText('Progress'), 'Login');
+    await user.click(screen.getByRole('button', { name: 'Move Projects 2 up' }));
+
+    await waitFor(() => expect(previewHtml()).toContain('App &lt;beta&gt;'));
+    const html = previewHtml();
+    expect(html.indexOf('App &lt;beta&gt;')).toBeLessThan(html.indexOf('Website'));
+    expect(screen.queryByText('Fill in the required fields of each item.')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Projects 1' }));
+    await waitFor(() => expect(previewHtml()).not.toContain('App &lt;beta&gt;'));
+    expect(previewHtml()).toContain('Website');
+  });
 });

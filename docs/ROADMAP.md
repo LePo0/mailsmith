@@ -122,9 +122,20 @@ exported, re-imported, and renders formatted values in both EN and FR locales.
 **Done when:** you can write the same weekly report for two clients with their own colors, logo
 and signature by switching the brand in Compose.
 
+## Step 11 — Repeatable sections
+
+- [x] `repeat` field type: a list of items, each with the same sub-fields (any type but `repeat`)
+- [x] Body loops with `{{#each id}}`; `{{field "id"}}` renders one bullet per item
+- [x] Required sub-fields checked in every started item; blank items ignored
+- [x] Compose: a card per item with add, remove and reorder; Editor: nested sub-field list
+- [x] Built-in "Project status" template, docs, CHANGELOG
+
+**Done when:** a status email covering three projects, each with its own status and progress
+list, can be written in Compose and its template edited in the app.
+
 ## Later
 
-- More field types: `table`, repeatable sections
+- More field types: `table`
 - In-app gallery fetching community templates from the repo
 - Tauri desktop app, browser extension reusing `core`
 - QR-code transfer between devices

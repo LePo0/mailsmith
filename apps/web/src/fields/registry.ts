@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { DateEditor } from './DateEditor';
 import { ListEditor } from './ListEditor';
 import { NumberEditor } from './NumberEditor';
+import { RepeatEditor } from './RepeatEditor';
 import { SelectEditor } from './SelectEditor';
 import { TextareaEditor } from './TextareaEditor';
 import { TextEditor } from './TextEditor';
@@ -16,6 +17,8 @@ export interface FieldEditor {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   component: ComponentType<FieldEditorProps<any>>;
   hintKey?: 'compose.listHint';
+  /** The editor holds several inputs: the form uses a fieldset + legend, not a label. */
+  group?: boolean;
 }
 
 export const fieldEditors: Readonly<Record<string, FieldEditor>> = {
@@ -25,6 +28,7 @@ export const fieldEditors: Readonly<Record<string, FieldEditor>> = {
   date: { component: DateEditor },
   number: { component: NumberEditor },
   select: { component: SelectEditor },
+  repeat: { component: RepeatEditor, group: true },
 };
 
 export function getFieldEditor(type: string): FieldEditor | undefined {

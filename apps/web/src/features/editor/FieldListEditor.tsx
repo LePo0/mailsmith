@@ -6,7 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { NativeSelect } from '@/components/ui/native-select';
-import { moveRow, newField, type FieldRow } from './fieldRows';
+import { useState } from 'react';
+import { moveRow, newField, toRows, type FieldRow } from './fieldRows';
 
 const TYPE_KEYS = {
   text: 'editor.types.text',
@@ -15,14 +16,18 @@ const TYPE_KEYS = {
   date: 'editor.types.date',
   number: 'editor.types.number',
   select: 'editor.types.select',
+  repeat: 'editor.types.repeat',
 } as const;
 
 export function FieldListEditor({
   rows,
   onChange,
+  nested = false,
 }: {
   rows: FieldRow[];
   onChange(rows: FieldRow[]): void;
+  /** Sub-fields of a repeat field: repeat fields cannot be nested. */
+  nested?: boolean;
 }) {
   const { t } = useTranslation();
   const update = (index: number, patch: Partial<Field>) =>
@@ -58,14 +63,16 @@ export function FieldListEditor({
                     value={field.type}
                     onChange={(event) => update(index, { type: event.target.value })}
                   >
-                    {Object.keys(fieldTypes).map((type) => {
-                      const key = TYPE_KEYS[type as keyof typeof TYPE_KEYS];
-                      return (
-                        <option key={type} value={type}>
-                          {key ? t(key) : type}
-                        </option>
-                      );
-                    })}
+                    {Object.keys(fieldTypes)
+                      .filter((type) => !(nested && fieldTypes[type]?.usesFields))
+                      .map((type) => {
+                        const key = TYPE_KEYS[type as keyof typeof TYPE_KEYS];
+                        return (
+                          <option key={type} value={type}>
+                            {key ? t(key) : type}
+                          </option>
+                        );
+                      })}
                     {!(field.type in fieldTypes) && (
                       <option value={field.type}>{field.type}</option>
                     )}
@@ -101,6 +108,13 @@ export function FieldListEditor({
                       }
                     />
                   </div>
+                )}
+                {fieldTypes[field.type]?.usesFields && (
+                  <SubFields
+                    name={name}
+                    fields={field.fields ?? []}
+                    onChange={(fields) => update(index, { fields })}
+                  />
                 )}
               </fieldset>
               <div className="mt-2 flex justify-end gap-1">
@@ -143,6 +157,38 @@ export function FieldListEditor({
         <Plus aria-hidden />
         {t('editor.addField')}
       </Button>
+    </div>
+  );
+}
+
+/** Sub-fields of a repeat field, edited with the same list editor. */
+function SubFields({
+  name,
+  fields,
+  onChange,
+}: {
+  name: string;
+  fields: Field[];
+  onChange(fields: Field[]): void;
+}) {
+  const { t } = useTranslation();
+  // Rows keep stable keys while sub-field ids are edited; this editor is the only writer.
+  const [rows, setRows] = useState(() => toRows(fields));
+  return (
+    <div
+      role="group"
+      aria-label={t('editor.subFieldsOf', { name })}
+      className="flex flex-col gap-2 border-l-2 pl-3 sm:col-span-2"
+    >
+      <p className="text-sm font-medium">{t('editor.subFields')}</p>
+      <FieldListEditor
+        nested
+        rows={rows}
+        onChange={(next) => {
+          setRows(next);
+          onChange(next.map((row) => row.field));
+        }}
+      />
     </div>
   );
 }

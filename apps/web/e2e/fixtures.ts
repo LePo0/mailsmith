@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 export { expect, test } from '@playwright/test';
 
 export const WEEKLY_REPORT = 'builtin%3Aweekly-report';
+export const PROJECT_STATUS = 'builtin%3Aproject-status';
 
 export async function openApp(page: Page, path = '') {
   await page.goto(`./#/${path}`);
