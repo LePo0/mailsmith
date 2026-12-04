@@ -1,4 +1,4 @@
-import type { Field, Template, Values } from '@mailsmith/core';
+import { fieldTypes, type Field, type Template, type Values } from '@mailsmith/core';
 
 /** A field with a stable React key, so rows keep focus while ids are edited. */
 export interface FieldRow {
@@ -33,6 +33,10 @@ export function cleanField(field: Field): Field {
   const clean: Field = { id: field.id, type: field.type };
   if (field.label?.trim()) clean.label = field.label;
   if (field.optional) clean.optional = true;
+  if (fieldTypes[field.type]?.usesOptions) {
+    // Options are edited one per line: drop blank lines and surrounding spaces.
+    clean.options = (field.options ?? []).map((option) => option.trim()).filter(Boolean);
+  }
   return clean;
 }
 
@@ -40,8 +44,22 @@ export function cleanField(field: Field): Field {
 export function sampleValues(template: Pick<Template, 'fields'>): Values {
   const values: Values = {};
   for (const field of template.fields) {
-    const label = field.label ?? field.id;
-    values[field.id] = field.type === 'list' ? ['Item 1', 'Item 2'] : `[${label}]`;
+    values[field.id] = sampleValue(field);
   }
   return values;
+}
+
+function sampleValue(field: Field): unknown {
+  switch (field.type) {
+    case 'list':
+      return ['Item 1', 'Item 2'];
+    case 'date':
+      return new Date().toISOString().slice(0, 10);
+    case 'number':
+      return 1234.5;
+    case 'select':
+      return field.options?.[0] ?? '';
+    default:
+      return `[${field.label ?? field.id}]`;
+  }
 }

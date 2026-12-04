@@ -70,10 +70,17 @@ mailsmith/
     defaultValue: V;
     isEmpty(value: V): boolean; // "not filled in", for required fields
     block: boolean; // rendered as its own paragraph (e.g. lists)
-    toHtml(value: V): string; // used by the {{field "id"}} helper, must escape user text
-    toText(value: V): string; // plain-text version
+    usesOptions?: boolean; // field definition has `options` (select)
+    checkField?(field): FieldDefinitionIssue[]; // extra definition checks (via checkFieldTypes)
+    normalize?(value: V, field): V; // fix a stale value (e.g. removed option)
+    format?(value: V, ctx): string; // text for {{id}} (dates, numbers); ctx = { field, locale }
+    toHtml(value: V, ctx): string; // used by the {{field "id"}} helper, must escape user text
+    toText(value: V, ctx): string; // plain-text version
   }
   ```
+  `coerceValue(field, raw)` turns any stored value into a valid one (default when invalid);
+  `validateValues` and the compose form use it, so stale drafts never break rendering.
+  A template's optional `locale` (default `DEFAULT_LOCALE`, `en-US`) formats dates and numbers.
   `core` holds the behavior above; `apps/web` holds a parallel registry of
   React editors keyed by `type`. Adding a field type = one file in each.
 - **Rendering is a chain of pure functions**, each unit-tested:

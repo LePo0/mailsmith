@@ -9,6 +9,7 @@ import {
   DbProvider,
   draftsRepo,
   preferencesRepo,
+  templatesRepo,
   type MailsmithDb,
 } from '@/db';
 import { seedDatabase } from '@/db/seed';
@@ -199,5 +200,53 @@ describe('ComposePage', () => {
     const list = await screen.findByRole('list');
     await user.click(within(list).getByRole('link', { name: /Weekly client report/ }));
     expect(router.state.location.pathname).toBe(composePath);
+  });
+});
+
+describe('ComposePage with date, number and select fields', () => {
+  const invoice = {
+    formatVersion: 1 as const,
+    name: 'Invoice reminder',
+    locale: 'fr-FR',
+    subject: 'Facture {{amount}} € – {{due}}',
+    fields: [
+      { id: 'due', type: 'date', label: 'Due date' },
+      { id: 'amount', type: 'number', label: 'Amount' },
+      { id: 'tone', type: 'select', label: 'Tone', options: ['Friendly', 'Firm'] },
+    ],
+    body: 'Ton : {{tone}}\n',
+  };
+
+  async function setupInvoice(draft?: Record<string, unknown>) {
+    const db = createTestDatabase();
+    await seedDatabase(db);
+    await templatesRepo(db).save(invoice, { id: 'invoice', builtIn: false });
+    if (draft) await draftsRepo(db).save('invoice', draft);
+    return setup({ path: '/compose/invoice', db });
+  }
+
+  it('renders native inputs and formats values with the template locale', async () => {
+    const { user } = await setupInvoice();
+    const due = await screen.findByLabelText('Due date');
+    expect(due).toHaveAttribute('type', 'date');
+    expect(screen.getByLabelText('Amount')).toHaveAttribute('inputmode', 'decimal');
+
+    await user.type(due, '2026-12-04');
+    await user.type(screen.getByLabelText('Amount'), '1234.5');
+    await user.selectOptions(screen.getByLabelText('Tone'), 'Firm');
+
+    await waitFor(() =>
+      expect(screen.getByTestId('compose-subject')).toHaveTextContent(
+        'Facture 1 234,5 € – 4 décembre 2026',
+      ),
+    );
+    expect(previewHtml()).toContain('Ton : Firm');
+  });
+
+  it('shows stale draft values (wrong type, removed option) as empty', async () => {
+    await setupInvoice({ due: 'next Monday', amount: '12', tone: 'Angry' });
+    expect(await screen.findByLabelText('Due date')).toHaveValue('');
+    expect(screen.getByLabelText('Amount')).toHaveValue(null);
+    expect(screen.getByLabelText('Tone')).toHaveValue('');
   });
 });

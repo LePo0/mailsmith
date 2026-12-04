@@ -170,3 +170,42 @@ describe('parseTemplate errors', () => {
     );
   });
 });
+
+describe('locale and select options', () => {
+  const source = [
+    '---',
+    'formatVersion: 1',
+    'name: Reminder',
+    'locale: fr-FR',
+    'subject: Hi',
+    'fields:',
+    '  - { id: due, type: date }',
+    '  - { id: tone, type: select, label: Tone, options: [ Friendly, "Firm: final notice" ] }',
+    '---',
+    'Body',
+    '',
+  ].join('\n');
+
+  it('round-trips in canonical form', () => {
+    const parsed = parseTemplate(source);
+    expect(parsed).toMatchObject({
+      ok: true,
+      value: {
+        locale: 'fr-FR',
+        fields: [
+          { id: 'due', type: 'date' },
+          { id: 'tone', type: 'select', options: ['Friendly', 'Firm: final notice'] },
+        ],
+      },
+    });
+    expect(parsed.ok && serializeTemplate(parsed.value)).toBe(source);
+  });
+
+  it('rejects an invalid locale and empty options', () => {
+    const bad = source.replace('fr-FR', 'french!').replace('[ Friendly, ', '[ " ", ');
+    expect(formatIssues(issuesOf(bad)).split('\n')).toEqual([
+      'line 4: locale must be a language tag such as "en-US" or "fr-FR"',
+      'line 8: fields[1].options[0] must not be empty',
+    ]);
+  });
+});

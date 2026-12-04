@@ -2,7 +2,7 @@ import Handlebars from 'handlebars';
 import { getFieldType } from '../fields';
 import { escapeHtml } from '../fields/escape';
 import type { FormatIssue, ParseResult } from '../format/issues';
-import type { Template } from '../format/schemas';
+import { DEFAULT_LOCALE, type Template } from '../format/schemas';
 import type { Values } from './values';
 
 /**
@@ -90,8 +90,18 @@ function run(
 ): ParseResult<string> {
   const mode: FillMode = target === 'html' ? 'html' : 'text';
   const fields = new Map(template.fields.map((field) => [field.id, field]));
+  const locale = template.locale ?? DEFAULT_LOCALE;
+  // `{{id}}` uses the type's display text when it has one (dates, numbers).
+  const display = (id: string, value: unknown): unknown => {
+    const field = fields.get(id);
+    const fieldType = field && getFieldType(field.type);
+    return fieldType?.format ? fieldType.format(value, { field: field!, locale }) : value;
+  };
   const context = Object.fromEntries(
-    Object.entries(values).map(([id, value]) => [id, escapeValue(value, ESCAPERS[target])]),
+    Object.entries(values).map(([id, value]) => [
+      id,
+      escapeValue(display(id, value), ESCAPERS[target]),
+    ]),
   );
   const helpers = {
     field(id: unknown) {
@@ -100,7 +110,11 @@ function run(
       const fieldType = getFieldType(field.type);
       if (!fieldType) throw new Error(`"${field.type}" is not a known field type`);
       const value = values[field.id] ?? fieldType.defaultValue;
-      const output = mode === 'html' ? fieldType.toHtml(value) : fieldType.toText(value);
+      const fieldContext = { field, locale };
+      const output =
+        mode === 'html'
+          ? fieldType.toHtml(value, fieldContext)
+          : fieldType.toText(value, fieldContext);
       if (!slots) return output.replace(/\s*\n\s*/g, ', ');
       slots.push(output);
       const marker = slotMarker(slots.length - 1);

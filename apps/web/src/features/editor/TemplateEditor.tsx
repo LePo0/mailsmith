@@ -4,6 +4,7 @@ import {
   validateTemplate,
   type FormatIssue,
   type Template,
+  DEFAULT_LOCALE,
   DEFAULT_THEME,
 } from '@mailsmith/core';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -18,6 +19,7 @@ import { Toast } from '@/components/Toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { brandRepo, templatesRepo, useDb, useThemes } from '@/db';
 import { templateFile } from '@/db/transfer';
 import { EmailPreview } from '@/features/compose/EmailPreview';
@@ -32,6 +34,8 @@ import { duplicateTemplate } from './newTemplate';
 interface Meta {
   name: string;
   description: string;
+  /** "" = default locale. */
+  locale: string;
   subject: string;
   body: string;
 }
@@ -49,6 +53,7 @@ function toTemplate(
     body: meta.body,
   };
   if (meta.description.trim()) template.description = meta.description;
+  if (meta.locale) template.locale = meta.locale;
   return template;
 }
 
@@ -58,6 +63,7 @@ function canonical(template: Template): string {
     template.formatVersion,
     template.name,
     template.description?.trim() ? template.description : '',
+    template.locale ?? '',
     template.subject,
     template.fields.map(cleanField),
     template.body,
@@ -79,6 +85,7 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
   const [meta, setMeta] = useState<Meta>(() => ({
     name: saved.name,
     description: saved.description ?? '',
+    locale: saved.locale ?? '',
     subject: saved.subject,
     body: saved.body,
   }));
@@ -217,6 +224,7 @@ export function TemplateEditor({ id, saved }: { id: string; saved: Template }) {
               value={meta.description}
               onChange={setMetaField('description')}
             />
+            <LocaleSelect value={meta.locale} onChange={setMetaField('locale')} />
             <TextInput
               id="template-subject"
               label={t('editor.subject', { tag: '{{name}}' })}
@@ -305,6 +313,44 @@ function TextInput({
         className={mono ? 'font-mono' : undefined}
         onChange={(event) => onChange(event.target.value)}
       />
+    </div>
+  );
+}
+
+/** Common email languages; a template's own locale is kept even if not listed. */
+const LOCALES = [
+  'en-US',
+  'en-GB',
+  'fr-FR',
+  'fr-CA',
+  'de-DE',
+  'es-ES',
+  'it-IT',
+  'nl-NL',
+  'pt-BR',
+  'pt-PT',
+];
+
+function LocaleSelect({ value, onChange }: { value: string; onChange(value: string): void }) {
+  const { t, i18n } = useTranslation();
+  const names = new Intl.DisplayNames([i18n.language], { type: 'language' });
+  const name = (tag: string) => names.of(tag) ?? tag;
+  const locales = value && !LOCALES.includes(value) ? [value, ...LOCALES] : LOCALES;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="template-locale">{t('editor.locale')}</Label>
+      <NativeSelect
+        id="template-locale"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="">{t('editor.localeDefault', { name: name(DEFAULT_LOCALE) })}</option>
+        {locales.map((tag) => (
+          <option key={tag} value={tag}>
+            {name(tag)}
+          </option>
+        ))}
+      </NativeSelect>
     </div>
   );
 }

@@ -199,3 +199,30 @@ describe('Library', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('Template editor: select options and locale', () => {
+  it('edits options one per line and saves the locale', async () => {
+    const user = userEvent.setup();
+    const { db } = await openEditor();
+
+    await user.click(screen.getByRole('button', { name: 'Add a field' }));
+    const fields = screen.getAllByRole('group', { name: /^Field / });
+    const added = fields[fields.length - 1]!;
+    expect(within(added).queryByLabelText('Choices (one per line)')).toBeNull();
+    await user.selectOptions(within(added).getByLabelText('Type'), 'select');
+    await user.type(
+      within(added).getByLabelText('Choices (one per line)'),
+      ' Low {Enter}{Enter}High',
+    );
+    await user.selectOptions(
+      screen.getByLabelText('Email language (for dates and numbers)'),
+      'fr-FR',
+    );
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Template saved.')).toBeInTheDocument();
+
+    const saved = (await templatesRepo(db).get(BUILT_IN_TEMPLATE_IDS.weeklyReport))!.template;
+    expect(saved.locale).toBe('fr-FR');
+    expect(saved.fields.at(-1)).toEqual({ id: 'field6', type: 'select', options: ['Low', 'High'] });
+  });
+});

@@ -25,7 +25,7 @@ describe('template files', () => {
       templateFile(template),
       new File(['---\nname: x\n---\n'], 'broken.md'),
       new File(
-        [serializeTemplate({ ...template, fields: [{ id: 'd', type: 'date' }] })],
+        [serializeTemplate({ ...template, fields: [{ id: 'd', type: 'color' }] })],
         'date.md',
       ),
     ]);
@@ -34,7 +34,7 @@ describe('template files', () => {
     expect(report.failed.map((f) => f.fileName)).toEqual(['broken.md', 'date.md']);
     expect(report.failed[1]!.issues[0]).toMatchObject({
       path: 'fields[0].type',
-      message: '"date" is not a known field type',
+      message: '"color" is not a known field type',
     });
     expect(await templatesRepo(db).list()).toHaveLength(1);
   });

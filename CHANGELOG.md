@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Field types `date` (date picker, long local date), `number` (numeric keyboard, local
+  separators) and `select` (one choice among the template's `options`).
+- Optional template `locale` (e.g. `fr-FR`) used to format dates and numbers; picker in the
+  template editor.
+
+### Changed
+
+- The "Meeting follow-up" built-in template uses a date field (new installs).
+- Saved field values that no longer fit a field (after a type change or a removed option) are
+  shown as empty instead of blocking the preview.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.

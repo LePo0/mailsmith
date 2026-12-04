@@ -43,5 +43,26 @@ describe('field rows', () => {
         ],
       }),
     ).toEqual({ a: '[Client]', b: ['Item 1', 'Item 2'], c: '[c]' });
+    expect(
+      sampleValues({
+        fields: [
+          { id: 'd', type: 'date' },
+          { id: 'n', type: 'number' },
+          { id: 's', type: 'select', options: ['Low', 'High'] },
+        ],
+      }),
+    ).toEqual({ d: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), n: 1234.5, s: 'Low' });
+  });
+
+  it('keeps trimmed, non-blank options for select fields only', () => {
+    expect(cleanField({ id: 's', type: 'select', options: [' Low ', '', 'High', '  '] })).toEqual({
+      id: 's',
+      type: 'select',
+      options: ['Low', 'High'],
+    });
+    expect(cleanField({ id: 's', type: 'text', options: ['Low'] })).toEqual({
+      id: 's',
+      type: 'text',
+    });
   });
 });

@@ -1,5 +1,5 @@
 import type { Field, Values } from '@mailsmith/core';
-import { fieldTypes } from '@mailsmith/core';
+import { coerceValue, fieldTypes } from '@mailsmith/core';
 import { useTranslation } from 'react-i18next';
 import { Label } from '@/components/ui/label';
 import { getFieldEditor } from '@/fields/registry';
@@ -45,7 +45,9 @@ export function ComposeForm({
             </Label>
             <Editor
               inputId={inputId}
-              value={values[field.id] ?? fieldType.defaultValue}
+              field={field}
+              // Stale draft values (e.g. after a type change) show as empty.
+              value={coerceValue(field, values[field.id])}
               onChange={(value: unknown) => onChange(field.id, value)}
               required={!field.optional}
               invalid={Boolean(error)}

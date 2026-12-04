@@ -70,7 +70,8 @@
     "copyFailed": "Copie impossible : l'accès au presse-papiers a été refusé.",
     "shareFailed": "Impossible d'ouvrir le menu de partage.",
     "fixErrors": "Remplissez d'abord les champs obligatoires.",
-    "templateErrors": "Ce modèle contient des erreurs :"
+    "templateErrors": "Ce modèle contient des erreurs :",
+    "selectPlaceholder": "Choisir…"
   },
   "editor": {
     "title": "Éditeur de modèle",
@@ -105,10 +106,16 @@
     "moveDown": "Descendre {{name}}",
     "removeField": "Supprimer {{name}}",
     "addField": "Ajouter un champ",
+    "fieldOptions": "Choix (un par ligne)",
+    "locale": "Langue de l’e-mail (pour les dates et les nombres)",
+    "localeDefault": "Par défaut ({{name}})",
     "types": {
       "text": "Texte court",
       "textarea": "Texte long",
-      "list": "Liste"
+      "list": "Liste",
+      "date": "Date",
+      "number": "Nombre",
+      "select": "Liste de choix"
     }
   },
   "brand": {

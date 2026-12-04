@@ -26,6 +26,7 @@ function serializeField(field: Field): Record<string, unknown> {
     type: field.type,
     ...(field.label !== undefined && { label: field.label }),
     ...(field.optional !== undefined && { optional: field.optional }),
+    ...(field.options !== undefined && { options: field.options }),
   };
 }
 
@@ -35,6 +36,7 @@ export function serializeTemplate(template: Template): string {
     formatVersion: template.formatVersion,
     name: template.name,
     ...(template.description !== undefined && { description: template.description }),
+    ...(template.locale !== undefined && { locale: template.locale }),
     subject: template.subject,
     fields: template.fields.map(serializeField),
   };

@@ -96,11 +96,24 @@ documented in `docs/mobile-paste-results.md`.
 - [x] `CONTRIBUTING.md` + `docs/template-format.md` + `docs/theme-format.md`
 - [x] Issue/PR templates, "Submit a template" guide (PR into `templates/`)
 - [x] CI check that validates every file in `templates/` and `themes/`
-- [ ] Tag `v0.1.0`
+- [x] Tag `v0.1.0`
+
+## Step 9 — More field types (v0.2.0)
+
+- [x] `date` field: native date picker, rendered as a long date ("December 4, 2026")
+- [x] `number` field: numeric keyboard on mobile, rendered with the locale's separators
+- [x] `select` field: one choice from `options` declared in the template
+- [x] Optional template `locale` (e.g. `fr-FR`) used to format dates and numbers
+- [x] Field list editor: new types, options editor for `select`, locale picker
+- [x] Stale draft values (e.g. after a field type change) fall back to the default instead of breaking the form
+- [x] Docs (`template-format.md`), CHANGELOG, a built-in template using the new types
+
+**Done when:** a template using `date`, `number` and `select` can be created in the editor,
+exported, re-imported, and renders formatted values in both EN and FR locales.
 
 ## Later
 
-- More field types: `date`, `number`, `select`, `table`, repeatable sections
+- More field types: `table`, repeatable sections
 - In-app gallery fetching community templates from the repo
 - Tauri desktop app, browser extension reusing `core`
 - Multiple brands (several clients/companies)
