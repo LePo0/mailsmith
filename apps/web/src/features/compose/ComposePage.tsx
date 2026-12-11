@@ -14,12 +14,13 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
 import { BrandSelect } from '@/components/BrandSelect';
+import { EmailWidthControl } from '@/components/EmailWidthControl';
 import { ThemeSelect } from '@/components/ThemeSelect';
 import { Toast } from '@/components/Toast';
 import { ariaShortcut, SHORTCUTS, shortcutLabel, useShortcut } from '@/hooks/useShortcut';
 import { useToast } from '@/hooks/useToast';
 import { Button } from '@/components/ui/button';
-import { templatesRepo, useBrands, useDb, useThemes } from '@/db';
+import { templatesRepo, useBrands, useDb, useEmailWidth, useThemes } from '@/db';
 import { ComposeForm } from './ComposeForm';
 import { EmailPreview } from './EmailPreview';
 import { fieldInputId } from './fields';
@@ -80,6 +81,8 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const { theme } = themeSelection;
   const brandSelection = useBrands(db);
   const { brand } = brandSelection;
+  const widthSelection = useEmailWidth(db);
+  const maxWidth = widthSelection.value?.width;
   const [showErrors, setShowErrors] = useState(false);
   const { toast, notify, clear: clearToast } = useToast();
 
@@ -87,9 +90,9 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
   const preview = useMemo(
     () =>
       deferredValues && brand
-        ? render(template, deferredValues, theme, brand, { partial: true })
+        ? render(template, deferredValues, theme, brand, { partial: true, maxWidth })
         : undefined,
-    [template, deferredValues, theme, brand],
+    [template, deferredValues, theme, brand, maxWidth],
   );
 
   const errors = useMemo(() => {
@@ -115,7 +118,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
 
   /** Full render with required checks; on failure, shows field errors. */
   const finalEmail = (current: Values): RenderedEmail | null => {
-    const result = render(template, current, theme, brand);
+    const result = render(template, current, theme, brand, { maxWidth });
     if (result.ok) return result.value;
     setShowErrors(true);
     notify(t('compose.fixErrors'), 'error');
@@ -201,6 +204,7 @@ function Composer({ templateId, template }: { templateId: string; template: Temp
               <ThemeSelect selection={themeSelection} />
             </div>
           </div>
+          <EmailWidthControl selection={widthSelection} />
 
           {/* Desktop toolbar; on mobile the main actions live in the bottom bar. */}
           <div className="hidden flex-wrap gap-2 md:flex">

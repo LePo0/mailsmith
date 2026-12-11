@@ -7,3 +7,4 @@ export { DbProvider } from './DbProvider';
 export * from './preferences';
 export * from './useBrands';
 export * from './useThemes';
+export * from './useEmailWidth';

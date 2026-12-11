@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatIssues } from '../format/issues';
 import type { Template } from '../format/schemas';
 import { parseTemplate } from '../format/template';
-import { render, type RenderedEmail } from './render';
+import { EMAIL_WIDTH, render, withMaxWidth, type RenderedEmail } from './render';
 import { sanitize } from './sanitize';
 import { readRepoFile } from '../test/fixtures';
 
@@ -197,5 +197,73 @@ describe('render with a repeat field', () => {
       ok: false,
       issues: [{ path: 'projects[0].name', message: 'is required' }],
     });
+  });
+});
+
+describe('email width', () => {
+  it('keeps the theme width by default', () => {
+    const email = renderOk(fixture, values);
+    expect(email.html).not.toContain('max-width');
+    expect(email.html.startsWith('<table role="presentation" width="100%"')).toBe(true);
+  });
+
+  it('wraps the email in a table capped at maxWidth', () => {
+    const email = renderOk(fixture, values, undefined, undefined, { maxWidth: 700 });
+    expect(email.html).toMatch(
+      /^<table role="presentation" width="700"[^>]*style="border-collapse: collapse; width: 100%; max-width: 700px;"/,
+    );
+    expect(email.html).toContain('ACME &amp; Sons');
+    // The text version has no layout.
+    expect(email.text).toBe(renderOk(fixture, values).text);
+  });
+
+  it('clamps and rounds widths, and ignores non-finite ones', () => {
+    expect(withMaxWidth('x', 10)).toContain(`max-width: ${EMAIL_WIDTH.min}px`);
+    expect(withMaxWidth('x', 99999)).toContain(`max-width: ${EMAIL_WIDTH.max}px`);
+    expect(withMaxWidth('x', 650.4)).toContain('width="650"');
+    const email = renderOk(fixture, values, undefined, undefined, { maxWidth: Number.NaN });
+    expect(email.html).not.toContain('max-width');
+  });
+});
+
+describe('apostrophes', () => {
+  it('are never shown as an HTML entity, in plain values, loops and repeat items', () => {
+    const template: Template = {
+      formatVersion: 1,
+      name: 'Apostrophes',
+      subject: "Point d'étape {{who}}",
+      fields: [
+        { id: 'who', type: 'text' },
+        { id: 'items', type: 'list' },
+        { id: 'projects', type: 'repeat', fields: [{ id: 'name', type: 'text' }] },
+      ],
+      body: 'Bonjour {{who}}\n\n{{#each items}}\n- {{this}}\n{{/each}}\n\n{{#each projects}}\n**{{name}}**\n{{/each}}\n\n{{field "items"}}\n',
+    };
+    const email = renderOk(template, {
+      who: "l'équipe",
+      items: ["d'abord"],
+      projects: [{ name: "Site d'Ada" }],
+    });
+    expect(email.html).not.toContain('&amp;#39;');
+    const shown = new DOMParser().parseFromString(email.html, 'text/html').body.textContent;
+    expect(shown).toContain("Bonjour l'équipe");
+    expect(shown).toContain("d'abord");
+    expect(shown).toContain("Site d'Ada");
+    expect(email.subject).toBe("Point d'étape l'équipe");
+    expect(email.text).toContain("Bonjour l'équipe");
+  });
+
+  it('keeps escaping markup and Markdown in values', () => {
+    const template: Template = {
+      formatVersion: 1,
+      name: 'Escaping',
+      subject: 's',
+      fields: [{ id: 'v', type: 'text' }],
+      body: '{{v}}\n',
+    };
+    const email = renderOk(template, { v: "<b>it's</b> **#1** &#39; ok" });
+    const shown = new DOMParser().parseFromString(email.html, 'text/html').body.textContent;
+    expect(shown).toContain("<b>it's</b> **#1** &#39; ok");
+    expect(email.html).not.toContain('<b>');
   });
 });

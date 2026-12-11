@@ -75,7 +75,10 @@
     "itemName": "{{label}} {{n}}",
     "addItem": "Ajouter à {{label}}",
     "removeItem": "Supprimer {{name}}",
-    "itemsIncomplete": "Remplissez les champs obligatoires de chaque élément."
+    "itemsIncomplete": "Remplissez les champs obligatoires de chaque élément.",
+    "width": "Largeur",
+    "widthFull": "Pleine largeur",
+    "widthPx": "{{value}} px"
   },
   "editor": {
     "title": "Éditeur de modèle",
