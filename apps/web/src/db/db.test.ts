@@ -163,6 +163,27 @@ describe('seedDatabase', () => {
     ]);
   });
 
+  it('updates built-in themes on upgrade', async () => {
+    const db = createTestDatabase();
+    await seedDatabase(db);
+    const repo = themesRepo(db);
+    const minimal = (await repo.get(BUILT_IN_THEME_IDS.minimal))!.theme;
+    // State of a seed-5 database: the 600px-wide version of the theme.
+    await repo.save(
+      {
+        ...minimal,
+        body: minimal.body.replace('width="100%" cellpadding', 'width="600" cellpadding'),
+      },
+      { id: BUILT_IN_THEME_IDS.minimal, builtIn: true },
+    );
+    await db.meta.put({ key: 'seedVersion', value: 5 });
+
+    await seedDatabase(db);
+    const body = (await repo.get(BUILT_IN_THEME_IDS.minimal))!.theme.body;
+    expect(body).not.toContain('width="600"');
+    expect(body).not.toContain('max-width: 600px');
+  });
+
   it('updates unedited built-ins on upgrade, never ones the user edited', async () => {
     const db = createTestDatabase();
     await seedDatabase(db);

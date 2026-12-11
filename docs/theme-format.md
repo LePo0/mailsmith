@@ -70,7 +70,9 @@ Email clients (Outlook especially) support only a small part of HTML and CSS:
   block is removed.
 - Use web-safe fonts with fallbacks. Set colors with both `bgcolor` and `background-color` for
   backgrounds.
-- Keep the content around 600px wide (`max-width: 600px`).
+- Let the layout fill the width (`width="100%"`): a pasted email sits inside the reader's
+  message area, and a fixed 600px table leaves empty space on wide screens and is shrunk to fit
+  by some phone apps.
 - Logos: a public `https://` image URL works everywhere; Gmail removes embedded `data:` images
   when pasting.
 

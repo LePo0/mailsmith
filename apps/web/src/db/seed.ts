@@ -43,8 +43,14 @@ const builtInTemplates = () => [
 ];
 
 const builtInThemes = () => [
-  { id: BUILT_IN_THEME_IDS.minimal, since: 2, theme: load(parseTheme(minimalSource)) },
-  { id: BUILT_IN_THEME_IDS.headerBanner, since: 2, theme: load(parseTheme(headerBannerSource)) },
+  // updated 6: full width (no 600px cap).
+  { id: BUILT_IN_THEME_IDS.minimal, since: 2, updated: 6, theme: load(parseTheme(minimalSource)) },
+  {
+    id: BUILT_IN_THEME_IDS.headerBanner,
+    since: 2,
+    updated: 6,
+    theme: load(parseTheme(headerBannerSource)),
+  },
 ];
 
 /**
@@ -66,10 +72,11 @@ export async function seedDatabase(db: MailsmithDb): Promise<boolean> {
       if (add || update) await templates.save(template, { id, builtIn: true });
     }
     const themes = themesRepo(db);
-    for (const { id, since, theme } of builtInThemes()) {
-      if (since > version && !(await db.themes.get(id))) {
-        await themes.save(theme, { id, builtIn: true });
-      }
+    for (const { id, since, updated, theme } of builtInThemes()) {
+      const existing = await db.themes.get(id);
+      const add = since > version && !existing;
+      const update = updated > version && since <= version && existing?.builtIn === true;
+      if (add || update) await themes.save(theme, { id, builtIn: true });
     }
     if (version === 1 && (await db.themes.get(LEGACY_DEFAULT_THEME_ID))?.builtIn) {
       await db.themes.delete(LEGACY_DEFAULT_THEME_ID);
