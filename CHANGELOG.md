@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Email width slider in Compose, from 400px to full width: the preview follows, the copied
+  email keeps that width in any email app, and the setting is remembered.
 - Repeatable sections: a `repeat` field holds any number of items with the same sub-fields
   (projects, invoices, attendees). Add, remove and reorder items in Compose; loop over them with
   `{{#each}}` in the body; edit the sub-fields in the template editor.
@@ -15,6 +17,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Apostrophes typed in fields showed as `&#39;` in the copied email.
 - Built-in themes "Minimal" and "Header banner" use the full width of the message instead of
   600px: pasted emails no longer look narrow, especially on phones. Existing copies are updated.
 - Copy on phones and tablets: the email is now copied like a selection of the rendered page,

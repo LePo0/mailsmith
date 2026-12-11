@@ -75,7 +75,10 @@
     "itemName": "{{label}} {{n}}",
     "addItem": "Add to {{label}}",
     "removeItem": "Remove {{name}}",
-    "itemsIncomplete": "Fill in the required fields of each item."
+    "itemsIncomplete": "Fill in the required fields of each item.",
+    "width": "Width",
+    "widthFull": "Full width",
+    "widthPx": "{{value}} px"
   },
   "editor": {
     "title": "Template editor",

@@ -95,6 +95,8 @@ mailsmith/
   Also produce a plain-text version (`fillBody` → strip markdown).
   `render(template, values, theme?, brand?, { partial? })` runs the whole chain and returns
   `{ ok, value: { subject, html, text } } | { ok: false, issues }` (no throw on bad input).
+  `maxWidth` (px, clamped to `EMAIL_WIDTH`) wraps the themed email in a capped table
+  (`withMaxWidth`); Compose sets it from the `emailWidth` preference (`useEmailWidth`, slider).
 - **Every file format has `formatVersion`.** Parsing goes through a migration step;
   never break existing shared files.
 - **Untrusted content.** Imported templates/themes are untrusted:
@@ -247,7 +249,8 @@ Parsing rules (`packages/core/src/format`):
 Rendering rules (`packages/core/src/render`):
 
 - User values are escaped before Handlebars (HTML + Markdown in the html pass, Markdown only in
-  the text pass), so typed text is never interpreted as markup.
+  the text pass), so typed text is never interpreted as markup. Numeric entities from the HTML
+  pass (`&#39;`) must not get their `#` Markdown-escaped, or Markdown shows them literally.
 - `{{field "id"}}` output is inserted after Markdown via slot markers, never parsed as Markdown.
 - Handlebars runs in an isolated instance: `strict` (unknown variables are errors),
   known helpers only (`if`, `unless`, `each`, `with`, `field`), no partials, no prototype access.

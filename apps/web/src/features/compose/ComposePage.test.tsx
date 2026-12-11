@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -304,5 +304,28 @@ describe('ComposePage brand picker', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Projects 1' }));
     await waitFor(() => expect(previewHtml()).not.toContain('App &lt;beta&gt;'));
     expect(previewHtml()).toContain('Website');
+  });
+
+  it('caps the email width with the slider, remembers it, and copies it', async () => {
+    const { user, clipboard, db } = await setup();
+    const slider = await screen.findByRole('slider', { name: 'Width' });
+    expect(slider).toHaveAttribute('aria-valuetext', 'Full width');
+    expect(previewHtml()).not.toContain('max-width: 700px');
+
+    fireEvent.change(slider, { target: { value: '700' } });
+    expect(slider).toHaveAttribute('aria-valuetext', '700 px');
+    await waitFor(() => expect(previewHtml()).toContain('max-width: 700px'));
+    expect(await preferencesRepo(db).getEmailWidth()).toBe(700);
+
+    await fillReport(user);
+    const [copy] = screen.getAllByRole('button', { name: 'Copy' });
+    await user.click(copy!);
+    const item = clipboard.write.mock.calls[0]![0][0] as FakeClipboardItem;
+    expect(await item.items['text/html']!.text()).toContain('max-width: 700px');
+
+    // Back to full width: the preference is cleared.
+    fireEvent.change(slider, { target: { value: '1050' } });
+    await waitFor(async () => expect(await preferencesRepo(db).getEmailWidth()).toBeUndefined());
+    expect(slider).toHaveAttribute('aria-valuetext', 'Full width');
   });
 });

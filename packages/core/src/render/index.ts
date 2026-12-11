@@ -1,4 +1,10 @@
-export { render, type RenderedEmail, type RenderOptions } from './render';
+export {
+  EMAIL_WIDTH,
+  render,
+  withMaxWidth,
+  type RenderedEmail,
+  type RenderOptions,
+} from './render';
 export { validateValues, type Values, type ValidateOptions } from './values';
 export {
   fillBody,

@@ -19,6 +19,28 @@ export interface RenderedEmail {
 export interface RenderOptions {
   /** Do not report empty required fields (live preview). Default: false. */
   partial?: boolean;
+  /**
+   * Caps the email width, in px (see `EMAIL_WIDTH` for the accepted range).
+   * Default: the theme's own width (full width for the built-in themes).
+   */
+  maxWidth?: number;
+}
+
+/** Range of `RenderOptions.maxWidth`; values outside it are clamped. */
+export const EMAIL_WIDTH = { min: 320, max: 1200 } as const;
+
+/**
+ * Wraps the themed email in a table capped at `width` px: the `width` attribute
+ * for Outlook desktop, `max-width` for everything else (narrower screens still
+ * get 100%).
+ */
+export function withMaxWidth(html: string, width: number): string {
+  const px = Math.round(Math.min(EMAIL_WIDTH.max, Math.max(EMAIL_WIDTH.min, width)));
+  return (
+    `<table role="presentation" width="${px}" cellpadding="0" cellspacing="0" border="0" ` +
+    `style="border-collapse: collapse; width: 100%; max-width: ${px}px;">` +
+    `<tr><td style="padding: 0;">\n${html}\n</td></tr></table>`
+  );
 }
 
 function withSignature(markdown: string, brand: Brand): string {
@@ -57,6 +79,10 @@ export function render(
   );
   const themed = applyTheme(contentHtml, theme, brand);
   if (!themed.ok) return themed;
+  const sized =
+    options.maxWidth === undefined || !Number.isFinite(options.maxWidth)
+      ? themed.value
+      : withMaxWidth(themed.value, options.maxWidth);
 
   const text = resolveSlots(
     toPlainText(withSignature(textBody.value.markdown, brand)),
@@ -66,6 +92,6 @@ export function render(
 
   return {
     ok: true,
-    value: { subject: subject.value, html: sanitize(inlineCss(themed.value)).trim(), text },
+    value: { subject: subject.value, html: sanitize(inlineCss(sized)).trim(), text },
   };
 }
