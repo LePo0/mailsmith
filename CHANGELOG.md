@@ -15,6 +15,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Built-in themes "Minimal" and "Header banner" use the full width of the message instead of
+  600px: pasted emails no longer look narrow, especially on phones. Existing copies are updated.
 - Copy on phones and tablets: the email is now copied like a selection of the rendered page,
   which mobile email apps paste with formatting more often. "Email app" (`mailto:`) stays plain
   text: links cannot carry formatting.

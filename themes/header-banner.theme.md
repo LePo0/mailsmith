@@ -20,7 +20,7 @@ tokens:
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
   <tr>
     <td style="padding: 0;">
-      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; max-width: 600px; border: 1px solid #e5e7eb;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; border: 1px solid #e5e7eb;">
         <tr>
           {{#if brand.logo}}
           <td bgcolor="{{brand.primary}}" style="background-color: {{brand.primary}}; padding: 20px 24px;"><img src="{{brand.logo}}" alt="" height="40" style="display: block; height: 40px; border: 0;"></td>
