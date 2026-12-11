@@ -34,7 +34,9 @@ export function escapeMarkdown(text: string): string {
 type Escaper = (text: string) => string;
 
 const ESCAPERS: Record<FillMode | 'subject', Escaper> = {
-  html: (text) => escapeMarkdown(escapeHtml(text)),
+  // escapeHtml turns ' into &#39;, whose `#` escapeMarkdown would backslash: Markdown
+  // then no longer sees an entity and shows "&#39;" literally. Keep numeric entities whole.
+  html: (text) => escapeMarkdown(escapeHtml(text)).replace(/&\\#(\d+);/g, '&#$1;'),
   text: escapeMarkdown,
   subject: (text) => text,
 };
